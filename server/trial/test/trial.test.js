@@ -109,7 +109,7 @@ test("분석하면 Gemini 스트림을 전달하고 남은 횟수가 줄어든�
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("X-Trial-Remaining"), "2");
   assert.equal(res.headers.get("X-Trial-Limit"), "3");
-  assert.equal(res.headers.get("X-Trial-Model"), "gemini-3.7-flash");
+  assert.equal(res.headers.get("X-Trial-Model"), "gemini-3.8-flash");
   const text = await res.text();
   await drain();
   assert.match(text, /# 제목/);
@@ -137,7 +137,7 @@ test("클라이언트는 프롬프트나 모델을 바꿀 수 없다", async () 
   await res.text();
   await drain();
   const geminiCall = calls.find((c) => c.url.includes(":streamGenerateContent"));
-  assert.ok(geminiCall.url.includes("/models/gemini-3.7-flash:"));
+  assert.ok(geminiCall.url.includes("/models/gemini-3.8-flash:"));
   assert.ok(!geminiCall.init.body.includes("poem"));
 });
 

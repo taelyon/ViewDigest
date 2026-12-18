@@ -19,7 +19,7 @@
 
 import { getSystemInstruction, getUserPrompt, REPORT_LANGUAGES, REPORT_LENGTHS } from "../../../utils/prompt.js";
 
-const DEFAULT_MODEL = "gemini-3.7-flash";
+const DEFAULT_MODEL = "gemini-3.8-flash";
 const DEFAULT_GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULT_MAX_VIDEO_MINUTES = 60;
 // 길이를 모를 때 예산 예약에 쓰는 영상 길이.
