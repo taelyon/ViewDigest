@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleRequest, canonicalVideoUrl } from "../src/handler.js";
-import { LimiterCore } from "../src/limiter.js";
+import { LimiterCore, quotaDayKey } from "../src/limiter.js";
 
 const ORIGIN = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
 const INSTALL = "0f8c2a4e-1111-4222-8333-944455556666";
@@ -204,14 +204,115 @@ test("Gemini가 실패하면 스트림 안에 오류를 보내고 횟수를 되�
   assert.equal((await (await call(statusRequest())).json()).remaining, 3);
 });
 
-test("개발자 키의 한도 초과(429)는 TRIAL_UNAVAILABLE로 알린다", async () => {
+function quota429(quotaId, retryDelay) {
+  const details = [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{ quotaId }] }];
+  if (retryDelay) details.push({ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay });
+  return Response.json(
+    { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "You exceeded your current quota", details } },
+    { status: 429 }
+  );
+}
+
+test("무료 키의 하루 한도(429)에 걸리면 오늘 체험을 멈추고 횟수를 되돌린다", async () => {
+  let calls = 0;
   const { call, drain } = setup({
-    gemini: async () => Response.json({ error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "quota" } }, { status: 429 }),
+    gemini: async () => {
+      calls++;
+      return quota429("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "3600s");
+    },
   });
   const text = await (await call(analyzeRequest())).text();
   await drain();
   assert.match(text, /"code":"TRIAL_UNAVAILABLE"/);
-  assert.equal((await (await call(statusRequest())).json()).remaining, 3);
+  assert.equal(calls, 1, "하루 한도는 다시 시도하지 않는다");
+  const status = await (await call(statusRequest())).json();
+  assert.equal(status.remaining, 3);
+  assert.equal(status.enabled, false);
+  const next = await call(analyzeRequest({ installId: "another-install-id-0001" }));
+  assert.equal(next.status, 503);
+  assert.equal((await next.json()).error.code, "TRIAL_UNAVAILABLE");
+});
+
+test("분당 한도(429)면 잠시 기다렸다가 한 번 다시 시도한다", async () => {
+  let calls = 0;
+  const { call, drain } = setup({
+    gemini: async () => {
+      calls++;
+      return calls === 1
+        ? quota429("GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "0.1s")
+        : new Response(sse([TEXT_CHUNK, USAGE_CHUNK]), { status: 200 });
+    },
+  });
+  const res = await call(analyzeRequest());
+  const text = await res.text();
+  await drain();
+  assert.equal(calls, 2);
+  assert.match(text, /# 제목/);
+  assert.equal((await (await call(statusRequest())).json()).remaining, 2);
+});
+
+test("다시 시도해도 분당 한도면 TRIAL_UNAVAILABLE, 하루는 닫지 않는다", async () => {
+  let calls = 0;
+  const { call, drain } = setup({
+    gemini: async () => {
+      calls++;
+      return quota429("GenerateContentInputTokensPerModelPerMinute-FreeTier", "0.1s");
+    },
+  });
+  const text = await (await call(analyzeRequest())).text();
+  await drain();
+  assert.equal(calls, 2);
+  assert.match(text, /"code":"TRIAL_UNAVAILABLE"/);
+  assert.deepEqual(await (await call(statusRequest())).json(), { enabled: true, limit: 3, remaining: 3 });
+});
+
+test("무료 키로는 EEA·영국·스위스에 체험을 주지 않는다", async () => {
+  const { call } = setup();
+  const status = await (await call(new Request(`https://trial.example/v1/trial/status?installId=${INSTALL}`, {
+    headers: { Origin: ORIGIN, "CF-IPCountry": "DE" },
+  }))).json();
+  assert.equal(status.enabled, false);
+  assert.equal(status.reason, "REGION");
+  const res = await call(analyzeRequest({}, { "CF-IPCountry": "GB" }));
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).error.code, "TRIAL_REGION");
+  const kr = await call(analyzeRequest({}, { "CF-IPCountry": "KR" }));
+  assert.equal(kr.status, 200);
+  await kr.text();
+});
+
+test("결제를 켠 키(GEMINI_FREE_TIER=false)면 지역 제한이 없다", async () => {
+  const { call, drain } = setup({ env: { GEMINI_FREE_TIER: "false" } });
+  const res = await call(analyzeRequest({}, { "CF-IPCountry": "FR" }));
+  assert.equal(res.status, 200);
+  await res.text();
+  await drain();
+});
+
+test("서버 전체 하루 체험 수(DAILY_TRIAL_LIMIT)를 넘으면 TRIAL_UNAVAILABLE", async () => {
+  const { call, drain } = setup({ env: { DAILY_TRIAL_LIMIT: "2" } });
+  for (let i = 0; i < 2; i++) {
+    const res = await call(analyzeRequest({ installId: `daily-limit-install-${i}` }, { "CF-IPCountry": "KR", "CF-Connecting-IP": `198.51.100.${i}` }));
+    assert.equal(res.status, 200);
+    await res.text();
+  }
+  await drain();
+  const res = await call(analyzeRequest({ installId: "daily-limit-install-9" }, { "CF-Connecting-IP": "198.51.100.9" }));
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error.code, "TRIAL_UNAVAILABLE");
+  assert.equal((await (await call(statusRequest("daily-limit-install-9"))).json()).enabled, false);
+});
+
+test("하루 체험 수는 Google 무료 한도처럼 태평양 시간 자정에 초기화된다", async () => {
+  assert.equal(quotaDayKey(new Date("2026-12-18T05:00:00Z")), "2026-12-17");
+  assert.equal(quotaDayKey(new Date("2026-12-18T09:00:00Z")), "2026-12-18");
+  let now = new Date("2026-12-18T07:00:00Z"); // 태평양 12-17 23:00
+  const storage = memoryStorage();
+  const core = new LimiterCore(storage, { DAILY_TRIAL_LIMIT: "1" }, () => now);
+  assert.ok((await core.reserve({ installHash: "a", ipHash: "1", estimatedCost: 0.01 })).ok);
+  assert.equal((await core.reserve({ installHash: "b", ipHash: "2", estimatedCost: 0.01 })).code, "TRIAL_UNAVAILABLE");
+  now = new Date("2026-12-18T08:30:00Z"); // 태평양 12-18 00:30
+  assert.ok((await core.reserve({ installHash: "b", ipHash: "2", estimatedCost: 0.01 })).ok);
 });
 
 test("글자 없이 끝난 응답은 횟수를 되돌린다", async () => {

@@ -1,9 +1,12 @@
 // View Digest 무료 체험 서버 - 사용 한도 계산
 //
-// 체험은 개발자의 Gemini 키로 비용을 내므로, 세 겹으로 막는다.
+// 체험은 개발자의 Gemini 키 하나를 모두가 나눠 쓰므로, 네 겹으로 막는다.
 //   1. 설치(익명 설치 ID)마다 평생 TRIAL_LIMIT회
 //   2. IP마다 하루 IP_DAILY_LIMIT회 (설치 ID를 새로 만들어 반복하는 남용 방지)
-//   3. 서버 전체 하루 예상 비용 DAILY_BUDGET_USD (무슨 일이 있어도 넘지 않는 상한)
+//   3. 서버 전체 하루 DAILY_TRIAL_LIMIT회 (무료 키의 하루 요청 한도보다 조금 낮게. 0이면 제한 없음)
+//   4. 서버 전체 하루 예상 비용 DAILY_BUDGET_USD (결제를 켠 키일 때 무슨 일이 있어도 넘지 않는 상한)
+// 3번의 "하루"는 Google이 무료 한도를 초기화하는 미국 태평양 시간 기준이다. Google이 오늘 한도가
+// 끝났다고 알려 오면(closeDay) 그 하루가 끝날 때까지 체험을 멈춘다.
 //
 // 설치 ID와 IP는 원문을 저장하지 않고 솔트를 넣은 SHA-256 해시로만 센다. IP 기록은 그날 하루치만
 // 두고, 날짜가 바뀌면 지난 기록을 지운다.
@@ -15,6 +18,7 @@ const DEFAULTS = {
   TRIAL_LIMIT: 3,
   IP_DAILY_LIMIT: 10,
   DAILY_BUDGET_USD: 3,
+  DAILY_TRIAL_LIMIT: 0,
 };
 
 function numberSetting(env, name) {
@@ -24,6 +28,18 @@ function numberSetting(env, name) {
 
 function dayKey(now = new Date()) {
   return now.toISOString().slice(0, 10); // UTC 날짜
+}
+
+const PACIFIC_DATE = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Los_Angeles",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Gemini API가 무료 한도를 초기화하는 날짜(미국 태평양 시간 자정 기준). "YYYY-MM-DD" */
+export function quotaDayKey(now = new Date()) {
+  return PACIFIC_DATE.format(now);
 }
 
 export class LimiterCore {
@@ -43,7 +59,21 @@ export class LimiterCore {
       trialLimit: numberSetting(this.env, "TRIAL_LIMIT"),
       ipDailyLimit: numberSetting(this.env, "IP_DAILY_LIMIT"),
       dailyBudget: numberSetting(this.env, "DAILY_BUDGET_USD"),
+      dailyTrialLimit: numberSetting(this.env, "DAILY_TRIAL_LIMIT"),
     };
+  }
+
+  /** 서버 전체가 오늘(태평양 시간) 체험을 더 받을 수 있는지. */
+  async dailyOpen(quotaDay) {
+    const { dailyTrialLimit } = this.limits();
+    if (await this.storage.get(`closed:${quotaDay}`)) return false;
+    if (dailyTrialLimit === 0) return true;
+    return ((await this.storage.get(`count:${quotaDay}`)) ?? 0) < dailyTrialLimit;
+  }
+
+  /** Google이 오늘 무료 한도가 끝났다고 알려 왔다. 태평양 시간 자정까지 체험을 멈춘다. */
+  async closeDay() {
+    await this.storage.put(`closed:${quotaDayKey(this.clock())}`, true);
   }
 
   async installUsed(installHash) {
@@ -58,7 +88,7 @@ export class LimiterCore {
     return {
       limit: trialLimit,
       remaining: Math.max(trialLimit - used, 0),
-      available: spent < dailyBudget,
+      available: spent < dailyBudget && (await this.dailyOpen(quotaDayKey(this.clock()))),
     };
   }
 
@@ -80,6 +110,9 @@ export class LimiterCore {
     const ipCounts = (await this.storage.get(ipKey)) ?? {};
     if ((ipCounts[ipHash] ?? 0) >= ipDailyLimit) return { ok: false, code: "TRIAL_IP_LIMIT" };
 
+    const quotaDay = quotaDayKey(this.clock());
+    if (!(await this.dailyOpen(quotaDay))) return { ok: false, code: "TRIAL_UNAVAILABLE" };
+
     const spendKey = `spend:${today}`;
     const spent = (await this.storage.get(spendKey)) ?? 0;
     if (spent + estimatedCost > dailyBudget) return { ok: false, code: "TRIAL_UNAVAILABLE" };
@@ -90,13 +123,15 @@ export class LimiterCore {
     await this.storage.put(`install:${installHash}`, install);
     await this.storage.put(ipKey, ipCounts);
     await this.storage.put(spendKey, spent + estimatedCost);
+    const countKey = `count:${quotaDay}`;
+    await this.storage.put(countKey, ((await this.storage.get(countKey)) ?? 0) + 1);
     await this.forgetOldDays(today);
 
     return {
       ok: true,
       limit: trialLimit,
       remaining: Math.max(trialLimit - install.used, 0),
-      reservation: { installHash, ipHash, day: today, estimatedCost },
+      reservation: { installHash, ipHash, day: today, quotaDay, estimatedCost },
     };
   }
 
@@ -122,6 +157,9 @@ export class LimiterCore {
       ipCounts[reservation.ipHash] -= 1;
       await this.storage.put(ipKey, ipCounts);
     }
+    const countKey = `count:${reservation.quotaDay}`;
+    const count = await this.storage.get(countKey);
+    if (count > 0) await this.storage.put(countKey, count - 1);
   }
 
   /**
@@ -137,6 +175,12 @@ export class LimiterCore {
     }
     for (const key of (await this.storage.list({ prefix: "spend:" })).keys()) {
       if (key.slice("spend:".length) < cutoff) await this.storage.delete(key);
+    }
+    const quotaDay = quotaDayKey(this.clock());
+    for (const prefix of ["count:", "closed:"]) {
+      for (const key of (await this.storage.list({ prefix })).keys()) {
+        if (key.slice(prefix.length) < quotaDay) await this.storage.delete(key);
+      }
     }
     await this.storage.put("lastDay", today);
   }

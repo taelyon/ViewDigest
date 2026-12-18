@@ -60,6 +60,8 @@ const ERROR_CODES = {
   TRIAL_EXHAUSTED: "TRIAL_EXHAUSTED",
   TRIAL_IP_LIMIT: "TRIAL_IP_LIMIT",
   TRIAL_UNAVAILABLE: "TRIAL_UNAVAILABLE",
+  // 무료 체험을 제공하지 않는 지역(EEA·영국·스위스: 체험 서버가 Gemini 무료 등급 키를 쓰는 동안).
+  TRIAL_REGION: "TRIAL_REGION",
 };
 
 // 영상 자체를 인식해야 하므로 추론과 검색 그라운딩이 실제로 필요하다. 다만
@@ -578,6 +580,8 @@ function trialError(error, httpStatus) {
       return new GeminiApiError(t("trialIpLimit"), ERROR_CODES.TRIAL_IP_LIMIT, error);
     case "TRIAL_UNAVAILABLE":
       return new GeminiApiError(t("trialUnavailable"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
+    case "TRIAL_REGION":
+      return new GeminiApiError(t("trialRegion"), ERROR_CODES.TRIAL_REGION, error);
     case "VIDEO_TOO_LONG":
       return new GeminiApiError(t("trialVideoTooLong", error.maxMinutes ?? 60), ERROR_CODES.REQUEST_FAILED, error);
     case "UPSTREAM":
