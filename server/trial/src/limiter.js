@@ -4,7 +4,7 @@
 //   1. 설치(익명 설치 ID)마다 평생 TRIAL_LIMIT회
 //   2. IP마다 하루 IP_DAILY_LIMIT회 (설치 ID를 새로 만들어 반복하는 남용 방지)
 //   3. 서버 전체 하루 DAILY_TRIAL_LIMIT회 (무료 키의 하루 요청 한도보다 조금 낮게. 0이면 제한 없음)
-//   4. 서버 전체 하루 예상 비용 DAILY_BUDGET_USD (결제를 켠 키일 때 무슨 일이 있어도 넘지 않는 상한)
+//   4. 서버 전체 하루 예상 비용 DAILY_BUDGET_USD (결제를 켠 키일 때만. 무슨 일이 있어도 넘지 않는 상한)
 // 3번의 "하루"는 Google이 무료 한도를 초기화하는 미국 태평양 시간 기준이다. Google이 오늘 한도가
 // 끝났다고 알려 오면(closeDay) 그 하루가 끝날 때까지 체험을 멈춘다.
 //
@@ -54,6 +54,11 @@ export class LimiterCore {
     this.clock = clock;
   }
 
+  /** 하루 예상 비용 상한은 결제를 켠 키에만 적용한다(무료 등급 키는 청구되지 않음). */
+  budgetApplies() {
+    return String(this.env?.GEMINI_FREE_TIER ?? "true") === "false";
+  }
+
   limits() {
     return {
       trialLimit: numberSetting(this.env, "TRIAL_LIMIT"),
@@ -88,7 +93,7 @@ export class LimiterCore {
     return {
       limit: trialLimit,
       remaining: Math.max(trialLimit - used, 0),
-      available: spent < dailyBudget && (await this.dailyOpen(quotaDayKey(this.clock()))),
+      available: (!this.budgetApplies() || spent < dailyBudget) && (await this.dailyOpen(quotaDayKey(this.clock()))),
     };
   }
 
@@ -115,7 +120,7 @@ export class LimiterCore {
 
     const spendKey = `spend:${today}`;
     const spent = (await this.storage.get(spendKey)) ?? 0;
-    if (spent + estimatedCost > dailyBudget) return { ok: false, code: "TRIAL_UNAVAILABLE" };
+    if (this.budgetApplies() && spent + estimatedCost > dailyBudget) return { ok: false, code: "TRIAL_UNAVAILABLE" };
 
     install.used += 1;
     install.lastAt = this.clock().toISOString();

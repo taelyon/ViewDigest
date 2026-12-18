@@ -171,11 +171,20 @@ test("같은 IP에서 설치 ID를 바꿔도 하루 한도에서 막힌다", asy
   await drain();
 });
 
-test("하루 예산을 넘으면 TRIAL_UNAVAILABLE", async () => {
-  const { call } = setup({ env: { DAILY_BUDGET_USD: "0.01" } });
+test("결제를 켠 키는 하루 예산을 넘으면 TRIAL_UNAVAILABLE", async () => {
+  const { call } = setup({ env: { DAILY_BUDGET_USD: "0.01", GEMINI_FREE_TIER: "false" } });
   const res = await call(analyzeRequest());
   assert.equal(res.status, 503);
   assert.equal((await res.json()).error.code, "TRIAL_UNAVAILABLE");
+});
+
+test("무료 키는 예상 비용 상한으로 체험을 닫지 않는다", async () => {
+  const { call, drain } = setup({ env: { DAILY_BUDGET_USD: "0.01" } });
+  const res = await call(analyzeRequest());
+  assert.equal(res.status, 200);
+  await res.text();
+  await drain();
+  assert.equal((await (await call(statusRequest())).json()).enabled, true);
 });
 
 test("긴 영상은 VIDEO_TOO_LONG (확장프로그램이 짧다고 해도 페이지 길이를 본다)", async () => {
