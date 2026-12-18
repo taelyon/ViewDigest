@@ -13,6 +13,7 @@
 import { getSystemInstruction, getUserPrompt, resolveReportLanguage } from "./prompt.js";
 import { checkRateLimit, estimateCost, limitError, recordUsage, USAGE_KIND } from "./cost.js";
 import { t } from "./i18n.js";
+import { getInstallId, rememberTrialStatus, trialConfigured, trialUrl } from "./trial.js";
 
 // 기본 분석 모델. options.model 로 호출 시 덮어쓸 수 있음
 const DEFAULT_MODEL = "gemini-3.7-flash";
@@ -54,6 +55,11 @@ const ERROR_CODES = {
   QUOTA_EXCEEDED: "QUOTA_EXCEEDED",
   // 설정에서 정한 이번 달 예산(예상 비용 기준)을 다 쓴 경우.
   BUDGET_EXCEEDED: "BUDGET_EXCEEDED",
+  // API 키 없이 쓰는 무료 체험(trial.js)의 실패. 체험 횟수를 다 씀 / 같은 네트워크의 하루 한도 /
+  // 체험 서버를 지금 쓸 수 없음(하루 예산 소진·점검 중·연결 실패).
+  TRIAL_EXHAUSTED: "TRIAL_EXHAUSTED",
+  TRIAL_IP_LIMIT: "TRIAL_IP_LIMIT",
+  TRIAL_UNAVAILABLE: "TRIAL_UNAVAILABLE",
 };
 
 // 영상 자체를 인식해야 하므로 추론과 검색 그라운딩이 실제로 필요하다. 다만
@@ -143,7 +149,16 @@ async function assertOkResponse(response) {
   } catch {
     details = await response.text().catch(() => null);
   }
+  throw errorFromGeminiBody(response.status, details);
+}
 
+/**
+ * Gemini가 실패를 알린 응답(HTTP 상태 + 본문)을 사용자에게 보여 줄 GeminiApiError로 바꾼다.
+ * 체험 서버는 Gemini의 실패를 스트림 안에 { code: "UPSTREAM", status, message }로 실어 보내므로
+ * 그 경우에도 같은 판단을 쓴다.
+ */
+function errorFromGeminiBody(status, details) {
+  const response = { status };
   const apiMessage = typeof details === "object" ? details?.error?.message : null;
 
   // 영상 길이(+ 해상도) 자체가 Gemini의 입력 토큰 한도를 넘는 경우.
@@ -151,7 +166,7 @@ async function assertOkResponse(response) {
   // 있는데, 이때 원본 메시지("...exceeds the maximum number of tokens...")만
   // 보여주면 사용자가 재시도해도 소용없는 상황임을 알기 어렵다.
   if (apiMessage && /exceeds the maximum number of tokens/i.test(apiMessage)) {
-    throw new GeminiApiError(
+    return new GeminiApiError(
       t("geminiVideoTooLong"),
       ERROR_CODES.REQUEST_FAILED,
       { status: response.status, body: details }
@@ -162,7 +177,7 @@ async function assertOkResponse(response) {
   // 보여주면 API 키 문제처럼 읽히지만, 실제로는 대개 영상 쪽 사정이다(비공개·멤버십 전용,
   // 아직 공개 전인 프리미어·라이브, 업로드 직후 처리 중 등). 뒤의 경우는 시간이 지나면 풀린다.
   if (response.status === 403 && /caller does not have permission/i.test(apiMessage ?? "")) {
-    throw new GeminiApiError(t("geminiVideoNotAccessible"), ERROR_CODES.VIDEO_NOT_ACCESSIBLE, {
+    return new GeminiApiError(t("geminiVideoNotAccessible"), ERROR_CODES.VIDEO_NOT_ACCESSIBLE, {
       status: response.status,
       body: details,
     });
@@ -173,7 +188,7 @@ async function assertOkResponse(response) {
   // 결과 화면이 다시 시도·경제형 모델·결제 설정 같은 선택지를 보여 줄 수 있게 따로 구분한다.
   const apiStatus = typeof details === "object" ? details?.error?.status : null;
   if (response.status === 429 || apiStatus === "RESOURCE_EXHAUSTED") {
-    throw new GeminiApiError(t("geminiQuotaExceeded"), ERROR_CODES.QUOTA_EXCEEDED, {
+    return new GeminiApiError(t("geminiQuotaExceeded"), ERROR_CODES.QUOTA_EXCEEDED, {
       status: response.status,
       body: details,
     });
@@ -183,7 +198,7 @@ async function assertOkResponse(response) {
     ? t("geminiRequestFailed", apiMessage)
     : t("geminiRequestFailedStatus", response.status);
 
-  throw new GeminiApiError(message, ERROR_CODES.REQUEST_FAILED, {
+  return new GeminiApiError(message, ERROR_CODES.REQUEST_FAILED, {
     status: response.status,
     body: details,
   });
@@ -426,14 +441,22 @@ async function* iterateSseChunks(response) {
  * 이벤트 형태:
  * - { type: "status", message }: 진행 상태 안내(분석 생성 중 등)
  * - { type: "delta", text, markdown }: 새로 생성된 텍스트 조각과, 지금까지의 누적 markdown
- * - { type: "done", result }: analyzeYouTubeVideo와 동일한 형태의 최종 결과
+ * - { type: "trial", remaining, limit }: 무료 체험으로 분석할 때만. 이번 분석 뒤 남은 체험 횟수
+ * - { type: "done", result }: analyzeYouTubeVideo와 동일한 형태의 최종 결과(체험이면 result.trial)
+ *
+ * options는 analyzeYouTubeVideo와 같고, 다음 두 가지가 더 있다.
+ * - allowTrial: API 키가 없으면 체험 서버로 분석한다(서버 주소가 설정돼 있을 때).
+ * - durationSeconds: 영상 길이(초, 또는 그 Promise). 체험 서버가 긴 영상을 미리 거르는 데 쓴다.
  *
  * 준비 단계(URL/한도/키 확인 등) 또는 스트림 자체에서 에러가 나면 GeminiApiError를 던진다.
  */
 async function* analyzeYouTubeVideoStream(youtubeUrl, options = {}) {
-  const model = options.model ?? DEFAULT_MODEL;
-
   try {
+    if (options.allowTrial && trialConfigured() && !(await getApiKey())) {
+      return yield* analyzeWithTrial(youtubeUrl, options);
+    }
+
+    const model = options.model ?? DEFAULT_MODEL;
     const { apiKey, requestBody } = await prepareRequest(youtubeUrl, options);
 
     // 영상 전체를 인식한 뒤에야 첫 글자가 나오므로, 여기서 한참 머무르는 것이
@@ -453,60 +476,8 @@ async function* analyzeYouTubeVideoStream(youtubeUrl, options = {}) {
     );
     await assertOkResponse(response);
 
-    let markdown = "";
-    let usage = null;
-    let finishReason = null;
-    let receivedChunks = 0;
-    for await (const chunk of iterateSseChunks(response)) {
-      receivedChunks++;
-
-      // SSE 스트림은 200 OK로 시작한 뒤 본문 안에서 실패를 알릴 수 있다.
-      // assertOkResponse는 최초 상태 코드만 보므로, 여기서 걸러내지 않으면
-      // 이 오류 청크는 candidates가 없다는 이유로 조용히 버려지고 텍스트가
-      // 한 조각도 없는 채 스트림이 끝나 "빈 응답"으로 둔갑한다.
-      if (chunk?.error) {
-        throw new GeminiApiError(
-          t("geminiRequestFailed", chunk.error.message ?? t("unknownErrorShort")),
-          ERROR_CODES.REQUEST_FAILED,
-          chunk.error
-        );
-      }
-
-      // 요청 자체가 차단된 경우에도 candidates 없이 promptFeedback만 온다.
-      const blockReason = chunk?.promptFeedback?.blockReason;
-      if (blockReason) {
-        throw new GeminiApiError(
-          t("geminiBlocked", blockReason),
-          ERROR_CODES.EMPTY_RESPONSE,
-          chunk.promptFeedback
-        );
-      }
-
-      const candidate = chunk?.candidates?.[0];
-      const parts = candidate?.content?.parts ?? [];
-      const deltaText = parts.map((part) => part.text ?? "").join("");
-      if (deltaText) {
-        markdown += deltaText;
-        yield { type: "delta", text: deltaText, markdown };
-      }
-      if (candidate?.finishReason) finishReason = candidate.finishReason;
-      if (chunk?.usageMetadata) usage = chunk.usageMetadata;
-    }
-
-    const trimmed = markdown.trim();
-    if (!trimmed) {
-      // 청크가 하나도 안 온 것과, 청크는 왔는데 텍스트가 없는 것은 원인이 전혀
-      // 다르므로(전자는 연결/파싱 문제, 후자는 모델 쪽 중단) 구분해서 알린다.
-      throw new GeminiApiError(
-        receivedChunks === 0
-          ? t("geminiNoData")
-          : describeEmptyResponse(finishReason),
-        ERROR_CODES.EMPTY_RESPONSE,
-        { finishReason, receivedChunks, usage }
-      );
-    }
-
-    const { inputTokens, outputTokens, totalTokens } = readTokenUsage(usage, trimmed);
+    const { markdown, usage } = yield* readReportStream(response);
+    const { inputTokens, outputTokens, totalTokens } = readTokenUsage(usage, markdown);
     const estimatedCost = estimateCost({ inputTokens, outputTokens }, model);
 
     await recordUsage(totalTokens, estimatedCost);
@@ -514,7 +485,7 @@ async function* analyzeYouTubeVideoStream(youtubeUrl, options = {}) {
     yield {
       type: "done",
       result: {
-        markdown: trimmed,
+        markdown,
         model,
         usage: { inputTokens, outputTokens, totalTokens },
         estimatedCost,
@@ -523,6 +494,158 @@ async function* analyzeYouTubeVideoStream(youtubeUrl, options = {}) {
   } catch (error) {
     throw toGeminiApiError(error);
   }
+}
+
+/**
+ * Gemini SSE 응답을 읽으며 { type: "delta" } 이벤트를 내보내고, 다 읽으면 리포트와 사용량을 돌려준다.
+ * 직접 호출과 체험 서버 응답(같은 형식을 그대로 전달한다)이 함께 쓴다.
+ *
+ * @param {Response} response
+ * @param {(error: object) => GeminiApiError} [errorFromChunk] 스트림 안 오류 청크를 해석하는 방법
+ * @returns {AsyncGenerator<object, {markdown: string, usage: object | null}>}
+ */
+async function* readReportStream(response, errorFromChunk = defaultChunkError) {
+  let markdown = "";
+  let usage = null;
+  let finishReason = null;
+  let receivedChunks = 0;
+  for await (const chunk of iterateSseChunks(response)) {
+    receivedChunks++;
+
+    // SSE 스트림은 200 OK로 시작한 뒤 본문 안에서 실패를 알릴 수 있다.
+    // assertOkResponse는 최초 상태 코드만 보므로, 여기서 걸러내지 않으면
+    // 이 오류 청크는 candidates가 없다는 이유로 조용히 버려지고 텍스트가
+    // 한 조각도 없는 채 스트림이 끝나 "빈 응답"으로 둔갑한다.
+    if (chunk?.error) throw errorFromChunk(chunk.error);
+
+    // 요청 자체가 차단된 경우에도 candidates 없이 promptFeedback만 온다.
+    const blockReason = chunk?.promptFeedback?.blockReason;
+    if (blockReason) {
+      throw new GeminiApiError(
+        t("geminiBlocked", blockReason),
+        ERROR_CODES.EMPTY_RESPONSE,
+        chunk.promptFeedback
+      );
+    }
+
+    const candidate = chunk?.candidates?.[0];
+    const parts = candidate?.content?.parts ?? [];
+    const deltaText = parts.map((part) => part.text ?? "").join("");
+    if (deltaText) {
+      markdown += deltaText;
+      yield { type: "delta", text: deltaText, markdown };
+    }
+    if (candidate?.finishReason) finishReason = candidate.finishReason;
+    if (chunk?.usageMetadata) usage = chunk.usageMetadata;
+  }
+
+  const trimmed = markdown.trim();
+  if (!trimmed) {
+    // 청크가 하나도 안 온 것과, 청크는 왔는데 텍스트가 없는 것은 원인이 전혀
+    // 다르므로(전자는 연결/파싱 문제, 후자는 모델 쪽 중단) 구분해서 알린다.
+    throw new GeminiApiError(
+      receivedChunks === 0
+        ? t("geminiNoData")
+        : describeEmptyResponse(finishReason),
+      ERROR_CODES.EMPTY_RESPONSE,
+      { finishReason, receivedChunks, usage }
+    );
+  }
+  return { markdown: trimmed, usage };
+}
+
+function defaultChunkError(error) {
+  return new GeminiApiError(
+    t("geminiRequestFailed", error.message ?? t("unknownErrorShort")),
+    ERROR_CODES.REQUEST_FAILED,
+    error
+  );
+}
+
+// ---------------------------------------------------------------------
+// API 키 없이 무료 체험 (trial.js, server/trial/)
+// ---------------------------------------------------------------------
+
+/**
+ * 체험 서버가 알려 준 실패를 사용자에게 보여 줄 오류로 바꾼다. 체험 서버 자신의 오류는 code가
+ * 문자열이고, Gemini의 실패를 전달할 때는 { code: "UPSTREAM", status, message }다.
+ */
+function trialError(error, httpStatus) {
+  switch (error?.code) {
+    case "TRIAL_EXHAUSTED":
+      return new GeminiApiError(t("trialExhausted"), ERROR_CODES.TRIAL_EXHAUSTED, error);
+    case "TRIAL_IP_LIMIT":
+      return new GeminiApiError(t("trialIpLimit"), ERROR_CODES.TRIAL_IP_LIMIT, error);
+    case "TRIAL_UNAVAILABLE":
+      return new GeminiApiError(t("trialUnavailable"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
+    case "VIDEO_TOO_LONG":
+      return new GeminiApiError(t("trialVideoTooLong", error.maxMinutes ?? 60), ERROR_CODES.REQUEST_FAILED, error);
+    case "UPSTREAM":
+      return errorFromGeminiBody(error.status, { error: { message: error.message } });
+    default:
+      return new GeminiApiError(t("geminiRequestFailedStatus", httpStatus ?? 0), ERROR_CODES.REQUEST_FAILED, error);
+  }
+}
+
+/**
+ * 키 대신 체험 서버로 분석한다. 서버가 프롬프트·모델을 정하므로 영상 주소, 리포트 언어, 분량만
+ * 보낸다(사용자 지정 프롬프트는 체험에서 쓰지 않는다). 비용은 개발자가 내므로 내 사용량·예산에는
+ * 기록하지 않는다.
+ *
+ * 추가 이벤트: { type: "trial", remaining, limit } (분석이 시작되면 남은 체험 횟수)
+ */
+async function* analyzeWithTrial(youtubeUrl, options) {
+  if (!isLikelyYoutubeUrl(youtubeUrl)) {
+    throw new GeminiApiError(t("geminiInvalidUrl"), ERROR_CODES.INVALID_URL, { youtubeUrl });
+  }
+  yield { type: "status", message: t("geminiAnalyzing") };
+
+  const durationSeconds = await options.durationSeconds;
+  let response;
+  try {
+    response = await fetch(trialUrl("/v1/trial/analyze"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        installId: await getInstallId(),
+        videoUrl: youtubeUrl,
+        language: resolveReportLanguage(options.reportLanguage, chrome.i18n.getUILanguage()),
+        length: options.reportLength ?? "standard",
+        durationSeconds: Number(durationSeconds) > 0 ? Math.round(durationSeconds) : undefined,
+      }),
+    });
+  } catch (error) {
+    throw new GeminiApiError(t("trialConnectFailed"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
+  }
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const error = trialError(body?.error, response.status);
+    if (error.code === ERROR_CODES.TRIAL_EXHAUSTED) {
+      await rememberTrialStatus({ enabled: true, limit: 0, remaining: 0 });
+    }
+    throw error;
+  }
+
+  const limit = Number(response.headers.get("X-Trial-Limit")) || 0;
+  const remaining = Number(response.headers.get("X-Trial-Remaining")) || 0;
+  await rememberTrialStatus({ enabled: true, limit, remaining });
+  yield { type: "trial", remaining, limit };
+
+  const model = response.headers.get("X-Trial-Model") || DEFAULT_MODEL;
+  const { markdown, usage } = yield* readReportStream(response, (error) => trialError(error));
+  const { inputTokens, outputTokens, totalTokens } = readTokenUsage(usage, markdown);
+
+  yield {
+    type: "done",
+    result: {
+      markdown,
+      model,
+      usage: { inputTokens, outputTokens, totalTokens },
+      estimatedCost: 0,
+      trial: true,
+    },
+  };
 }
 
 // ---------------------------------------------------------------------

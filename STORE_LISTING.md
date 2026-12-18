@@ -26,9 +26,11 @@ View Digest
 파악할 수 있는 목차·챕터별 요약 리포트를 만들어 줍니다. 강의, 인터뷰, 뉴스, 리뷰 영상 정리에 좋습니다.
 
 ■ 사용 방법
-1. 설치하면 열리는 시작 가이드를 따라 Google AI Studio에서 본인의 Gemini API 키(무료)를 발급받아 붙여 넣습니다.
+1. 설치하면 바로 쓸 수 있습니다. API 키 없이도 내가 고른 영상 3개를 무료로 분석해 볼 수 있습니다.
 2. YouTube 영상 페이지에서 "⚡ 영상 분석" 버튼을 누르면 새 탭에 리포트가 실시간으로 작성됩니다.
-3. 추천 영상·검색 결과의 썸네일을 오른쪽 클릭해 "View Digest로 이 영상 분석"을 골라도 됩니다.
+3. 마음에 들면 시작 가이드를 따라 Google AI Studio에서 본인의 Gemini API 키(무료)를 발급받아 붙여 넣으세요.
+   내 키로는 횟수 제한 없이 계속 쓸 수 있습니다.
+4. 추천 영상·검색 결과의 썸네일을 오른쪽 클릭해 "View Digest로 이 영상 분석"을 골라도 됩니다.
 
 ■ 리포트 구성
 - 목차와 대주제(1.) → 소주제(1-1.) 계층 구조, 소주제마다 발언·경위·수치를 담은 핵심 정리
@@ -49,11 +51,13 @@ View Digest
 분석이 끝나면 알림과 툴바 아이콘의 숫자로 알려 줍니다. 아이콘을 툴바에 고정해 두세요.
 
 ■ 개인정보
-별도의 백엔드 서버가 없습니다. 분석 요청은 사용자의 브라우저에서 Google로 직접 전송되며,
-개발자는 API 키도 분석 내용도 수집하지 않습니다. 히스토리는 브라우저 안에만 저장됩니다.
+내 API 키로 쓰면 분석 요청은 브라우저에서 Google로 직접 전송되며, 개발자는 API 키도 분석 내용도 수집하지
+않습니다. 키 없이 쓰는 무료 체험만 개발자의 체험 서버를 거치며, 서버는 영상 주소와 리포트를 저장하지 않고
+체험 횟수만 익명으로 셉니다. 히스토리는 브라우저 안에만 저장됩니다.
 
 ■ 주의사항
-- API 비용은 사용자 본인의 Google 계정으로 청구됩니다. 표시되는 금액은 추정치입니다.
+- 내 키로 분석하면 API 비용은 사용자 본인의 Google 계정으로 청구됩니다. 표시되는 금액은 추정치입니다.
+- 무료 체험은 60분 이하 영상만 분석하며, 질문하기·채널 자동 분석은 내 API 키가 있어야 쓸 수 있습니다.
 - 비공개·연령 제한 영상은 분석이 제한될 수 있습니다.
 - 리포트는 원본 영상의 2차 저작물이므로, 외부 공유 시 원저작권을 준수하세요.
 ```
@@ -80,10 +84,11 @@ structured summary with a table of contents and chapter notes, so you can unders
 watching it. Great for lectures, interviews, news, podcasts and reviews.
 
 ■ How to use
-1. Follow the getting-started guide that opens on install: get your own free Gemini API key from
-   Google AI Studio and paste it in.
+1. It works right after install: analyze 3 videos of your choice for free, no API key needed.
 2. On any YouTube video page, click the "⚡ Analyze video" button. The report is written live in a new tab.
-3. Or right-click any video link or thumbnail and choose "Analyze this video with View Digest".
+3. If you like it, follow the getting-started guide to get your own free Gemini API key from Google AI
+   Studio and paste it in. With your own key there's no limit on the number of analyses.
+4. Or right-click any video link or thumbnail and choose "Analyze this video with View Digest".
 
 ■ What you get
 - A table of contents with chapters (1.) and sections (1-1.), with who said what and the key figures
@@ -105,11 +110,14 @@ analyzed automatically. You're told by a notification and a count on the toolbar
 see it).
 
 ■ Privacy
-There is no backend server. Analysis requests go directly from your browser to Google, and the developer
-never receives your API key or your analyses. History is stored only in your browser.
+With your own API key, analysis requests go directly from your browser to Google, and the developer never
+receives your API key or your analyses. Only the keyless free trial goes through the developer's trial
+server, which doesn't store video URLs or reports and only counts trials anonymously. History is stored only
+in your browser.
 
 ■ Notes
-- API usage is billed to your own Google account. The amounts shown are estimates.
+- With your own key, API usage is billed to your own Google account. The amounts shown are estimates.
+- The free trial covers videos up to 60 minutes. Questions and channel auto-analysis need your own API key.
 - Private or age-restricted videos may not be analyzable.
 - Reports are derivative works of the original videos; respect the original copyright when sharing them.
 ```
@@ -152,11 +160,15 @@ YouTube 영상 페이지에서 해당 영상을 Google Gemini API로 분석해 �
 수집/전송 항목으로 신고할 내용:
 
 - **웹 방문 기록** — 사용자가 분석을 요청한 YouTube 영상의 URL이 Gemini API로 전송됩니다.
-  (개발자 서버로는 전송되지 않으며, 저장은 사용자 브라우저 로컬에만 이루어집니다.)
+  내 키로 분석하면 개발자 서버를 거치지 않습니다. 키 없이 무료 체험을 쓰면 개발자의 체험 서버를 거쳐
+  전송되지만 서버에 저장되지 않습니다. 분석 기록은 사용자 브라우저 로컬에만 저장됩니다.
 - **인증 정보** — 사용자가 입력한 Gemini API 키를 `chrome.storage.sync`에 저장합니다.
   개발자에게 전송되지 않습니다.
 - **웹사이트 콘텐츠** (v1.3.0부터) — "영상에 질문하기"를 쓰면 사용자가 입력한 질문과 그 영상의 리포트
   내용이 사용자의 API 키로 Gemini API에 전송됩니다. 개발자 서버로는 전송되지 않습니다.
+- **위치** (v1.4.0부터) — API 키 없이 무료 체험을 쓰면 개발자의 체험 서버가 요청의 IP 주소를 받습니다.
+  같은 네트워크의 하루 체험 횟수를 세려고 솔트를 넣은 해시로만 하루 보관하고 다음 날 지웁니다.
+  (같은 때 영상 URL도 체험 서버를 거쳐 Gemini로 가므로 "웹 방문 기록" 설명도 아래처럼 고칩니다.)
 
 체크해야 하는 인증 항목:
 
@@ -190,6 +202,9 @@ https://taelyon.github.io/ViewDigest/privacy-policy.html
 이 확장프로그램은 사용자가 직접 발급한 Google Gemini API 키가 있어야 동작합니다.
 
 테스트 방법:
+0. (v1.4.0부터) API 키 없이 바로 시험할 수 있습니다. 아무 YouTube 영상에서 "⚡ 영상 분석"을 누르면
+   개발자의 체험 서버가 대신 분석합니다(설치마다 3회). 리포트 위에 남은 횟수가 표시됩니다.
+   질문하기와 채널 자동 분석은 아래처럼 키를 등록해야 쓸 수 있습니다.
 1. 설치하면 시작 가이드 탭이 열립니다. "예시 리포트 보기"로 키 없이 결과 화면을 볼 수 있습니다.
 2. https://aistudio.google.com/apikey 에서 무료로 API 키를 발급받아 시작 가이드 2단계에 붙여넣고
    "저장하고 확인"을 누릅니다. (확인은 영상 분석을 하지 않는 가벼운 요청입니다.)
@@ -200,7 +215,7 @@ https://taelyon.github.io/ViewDigest/privacy-policy.html
    "View Digest로 이 영상 분석"을 골라도 됩니다(contextMenus 권한).
 4. 리포트 아래 "영상에 질문하기"에 질문을 입력하면 리포트를 바탕으로 답합니다.
 
-API 키가 없으면 옵션 페이지에 키 등록을 안내하는 오류 메시지가 표시됩니다.
+무료 체험을 다 쓴 뒤 API 키가 없으면 키 등록을 안내하는 메시지가 표시됩니다.
 ```
 
 ## 거부 후 재제출 절차
@@ -254,6 +269,51 @@ API 키가 없으면 옵션 페이지에 키 등록을 안내하는 오류 메�
 3. **한국어 스크린샷은 선택.** 기존 3장도 여전히 정확합니다. 설정 페이지 사진에 새 "리포트 언어"
    항목이 없을 뿐입니다.
 4. **권한 변경 없음.** 기존 사용자에게 권한 경고가 뜨지 않습니다.
+
+## v1.4.0 제출 메모 (API 키 없이 무료 체험)
+
+API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없으면 개발자의 체험 서버(`server/trial/`)가
+설치마다 3회까지 대신 분석합니다. 업로드할 파일은 `dist/viewdigest-1.4.0.zip`입니다.
+
+### 제출 전에 꼭 할 일
+
+**0. 체험 서버 배포** — `server/trial/README.md`의 1~3단계(체험 전용 키, `wrangler secret put`,
+`wrangler deploy`). 나온 주소를 `utils/trial-config.js`의 `TRIAL_ENDPOINT`에 넣고 main에 반영한 뒤
+`scripts/package.sh`로 zip을 만듭니다. 출력에 `· 무료 체험 서버: https://…`가 보여야 합니다.
+주소가 비어 있으면 체험이 꺼진 채(지금까지와 같은 동작) 패키징되고 경고가 나옵니다.
+
+**1. 개인정보처리방침 확인** — 시크릿 창에서 최종 수정일 2026년 12월 18일, "2-1. API 키 없이 무료 체험을
+쓸 때" 항이 보이는지 확인합니다. https://taelyon.github.io/ViewDigest/privacy-policy.html
+
+### 대시보드
+
+- **패키지 탭:** `viewdigest-1.4.0.zip` 업로드. **권한 변경 없음**(체험 서버는 CORS로 호출하므로
+  호스트 권한을 더하지 않음). 기존 사용자에게 권한 경고가 뜨지 않습니다.
+- **스토어 등록정보 탭:** 한국어·English·日本語·Español의 자세한 설명을 이 문서의 새 블록으로 바꿉니다
+  ("사용 방법" 1~4, "개인정보", "주의사항"이 바뀜). 첫 줄 문구로 "API 키 없이 바로 체험"이 보이게 하면
+  설치 전환에 가장 효과가 큽니다.
+- **개인정보 보호 관행 탭:**
+  - 데이터 사용 공시에 **"위치"(IP 주소)**를 추가로 체크하고, 위 "데이터 사용 공시"의 문구를 참고합니다.
+  - 인증 3개는 그대로 체크합니다(체험 서버도 판매·무관한 용도·신용 판단에 쓰지 않음).
+  - 원격 코드 사용: 여전히 "사용하지 않음"입니다(서버는 데이터만 돌려주고 코드는 보내지 않음).
+- **심사자 노트:** 위 "심사자 노트 (테스트 안내)" 블록으로 바꿉니다(0번: 키 없이 바로 시험).
+
+### 게시된 뒤
+
+- `server/trial/README.md` 5단계: 스토어 ID를 `ALLOWED_EXTENSION_IDS`에 넣고 다시 배포합니다.
+- 처음 며칠은 Cloudflare 지표와 Google Cloud 결제 화면에서 하루 비용을 확인하고, 필요하면
+  `DAILY_BUDGET_USD`·`TRIAL_LIMIT`·`TRIAL_MODEL`을 조정합니다(확장프로그램 재제출 필요 없음).
+- 태그: 게시한 zip을 만든 main 커밋에 `v1.4.0`. 다음 버전은 1.4.1 이상.
+
+### v1.3.0에서 바뀐 점 (사용자에게 보이는 것)
+
+- API 키가 없으면 YouTube에서 "⚡ 영상 분석"을 눌렀을 때 무료 체험으로 분석합니다(설치마다 3회, 60분 이하 영상).
+  리포트 위에 남은 횟수와 "내 API 키 등록하기" 버튼이 보입니다.
+- 팝업: 키가 없으면 "API 키 없이 무료 체험 N회가 남았어요". 다 쓰면 키 등록 안내.
+- 시작 가이드 맨 위에 "키 없이 바로 써 보기" 카드.
+- 질문하기는 키가 있어야 쓸 수 있다는 안내와 키 등록 버튼.
+- 체험을 다 썼거나(설치·네트워크 한도), 서버의 하루 예산이 찼을 때 각각 알맞은 안내와 키 등록 버튼.
+- 키가 있는 사용자는 바뀌는 것이 없습니다.
 
 ## v1.3.0 제출 메모 (게시된 v1.2.2 다음 버전)
 
@@ -330,9 +390,11 @@ View Digest は Google Gemini を使った YouTube 動画の AI 要約ツール�
 目次とチャプター別の要約レポートを作ります。講義、インタビュー、ニュース、レビュー動画の整理に便利です。
 
 ■ 使い方
-1. インストール時に開くガイドに従って、Google AI Studio で自分の Gemini API キー(無料)を取得して貼り付けます。
+1. インストールしてすぐ使えます。APIキーがなくても、好きな動画を3本まで無料で分析できます。
 2. YouTube の動画ページで「⚡ 動画を分析」ボタンを押すと、新しいタブでレポートがリアルタイムに書かれます。
-3. 動画のリンクやサムネイルを右クリックして「View Digest でこの動画を分析」を選ぶこともできます。
+3. 気に入ったら、ガイドに従って Google AI Studio で自分の Gemini API キー(無料)を取得して貼り付けます。
+   自分のキーなら回数制限なしで使えます。
+4. 動画のリンクやサムネイルを右クリックして「View Digest でこの動画を分析」を選ぶこともできます。
 
 ■ 主な機能
 - 目次、チャプター(1.)とセクション(1-1.)、発言・経緯・数値を含む要点
@@ -344,8 +406,10 @@ View Digest は Google Gemini を使った YouTube 動画の AI 要約ツール�
 - 分析前の推定コスト表示、1日の分析回数の上限、月の予算
 
 ■ プライバシー
-バックエンドサーバーはありません。分析リクエストはブラウザから Google に直接送られ、開発者が API キーや
-分析内容を受け取ることはありません。API の利用料金はご自身の Google アカウントに請求されます(表示額は推定)。
+自分の API キーで使う場合、分析リクエストはブラウザから Google に直接送られ、開発者が API キーや分析内容を
+受け取ることはありません。キーなしの無料体験だけが開発者の体験サーバーを経由し、サーバーは動画URLやレポートを
+保存せず、体験回数だけを匿名で数えます。自分のキーの API 利用料金はご自身の Google アカウントに請求されます
+(表示額は推定)。
 ```
 
 Español:
@@ -355,10 +419,11 @@ en un resumen estructurado con índice y notas por capítulos, para entenderlo s
 entrevistas, noticias, pódcasts y reseñas.
 
 ■ Cómo usarlo
-1. Sigue la guía que se abre al instalar: consigue tu propia clave de API de Gemini (gratis) en Google AI
-   Studio y pégala.
+1. Funciona nada más instalarlo: analiza gratis 3 vídeos que elijas, sin clave de API.
 2. En cualquier vídeo de YouTube, pulsa «⚡ Analizar vídeo». El informe se escribe en directo en una pestaña nueva.
-3. O haz clic derecho en un enlace o miniatura y elige «Analizar este vídeo con View Digest».
+3. Si te gusta, sigue la guía para conseguir tu propia clave de API de Gemini (gratis) en Google AI Studio y
+   pégala. Con tu propia clave no hay límite de análisis.
+4. O haz clic derecho en un enlace o miniatura y elige «Analizar este vídeo con View Digest».
 
 ■ Funciones
 - Índice, capítulos (1.) y secciones (1-1.) con declaraciones, hechos y cifras clave
@@ -370,9 +435,10 @@ entrevistas, noticias, pódcasts y reseñas.
 - Coste estimado antes de analizar, límite diario y presupuesto mensual
 
 ■ Privacidad
-No hay servidor intermedio. Las solicitudes van directamente de tu navegador a Google y el desarrollador
-nunca recibe tu clave ni tus análisis. El uso de la API se factura a tu propia cuenta de Google (los
-importes mostrados son estimaciones).
+Con tu propia clave de API, las solicitudes van directamente de tu navegador a Google y el desarrollador
+nunca recibe tu clave ni tus análisis. Solo la prueba gratuita sin clave pasa por el servidor de prueba del
+desarrollador, que no guarda las URL de los vídeos ni los informes y solo cuenta las pruebas de forma anónima.
+El uso de la API con tu propia clave se factura a tu cuenta de Google (los importes mostrados son estimaciones).
 ```
 
 ## 다른 브라우저 스토어에 등록하기 (Microsoft Edge·네이버 웨일)

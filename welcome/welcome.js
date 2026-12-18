@@ -1,10 +1,12 @@
 // View Digest - 시작 가이드(설치 직후 열리는 환영 페이지)
 //
-// 처음 쓰는 사람이 막히는 곳은 API 키다. 예시 리포트로 결과물을 먼저 보여 주고,
-// 키 발급 → 붙여넣기·연결 확인 → YouTube에서 분석까지 한 페이지에서 끝내게 한다.
+// 처음 쓰는 사람이 막히는 곳은 API 키다. 예시 리포트로 결과물을 먼저 보여 주고, 무료 체험이
+// 켜져 있으면 키 없이 바로 써 보게 한 뒤, 키 발급 → 붙여넣기·연결 확인 → YouTube에서 분석까지
+// 한 페이지에서 끝내게 한다.
 
 import { t, localizePage } from "../utils/i18n.js";
 import { getApiKey, setApiKey, maskApiKey, testApiKey } from "../utils/apikey.js";
+import { getTrialStatus } from "../utils/trial.js";
 
 localizePage();
 
@@ -66,3 +68,13 @@ keyInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") saveAndTest();
 });
 refreshKeyStatus();
+showTrial();
+
+/** 키가 없고 무료 체험이 남아 있으면, 키 없이 바로 써 볼 수 있다고 맨 위에서 알린다. */
+async function showTrial() {
+  if (await getApiKey()) return;
+  const trial = await getTrialStatus({ fresh: true });
+  if (!trial?.enabled || trial.remaining <= 0) return;
+  document.getElementById("trial-desc").textContent = t("welcomeTrialDesc", trial.remaining);
+  document.getElementById("trial-card").classList.remove("hidden");
+}

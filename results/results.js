@@ -23,6 +23,8 @@ import { fetchVideoOEmbed, fetchVideoPageInfo, fetchVideoPublishDate } from "../
 import { estimateAnalysisCost, formatUsd } from "../utils/cost.js";
 import { t, localizePage, formatDateTime, formatDate, displayLanguage } from "../utils/i18n.js";
 import { getSampleReport } from "../utils/sample-report.js";
+import { willUseTrial } from "../utils/trial.js";
+import { getApiKey } from "../utils/apikey.js";
 import { refreshBadge } from "../utils/badge.js";
 import {
   storePageUrl,
@@ -81,9 +83,25 @@ const els = {
   obsidianBtn: document.getElementById("obsidian-btn"),
   printBtn: document.getElementById("print-btn"),
   printSource: document.getElementById("print-source"),
+  trialNotice: document.getElementById("trial-notice"),
+  trialNoticeText: document.getElementById("trial-notice-text"),
+  trialGuideBtn: document.getElementById("trial-guide-btn"),
 };
 
 let finalEntry = null;
+// 이 분석이 API 키 없이 무료 체험 서버로 진행되는지. 예상 비용(내 비용이 아님)을 숨기고 안내를 바꾼다.
+let trialMode = false;
+
+/**
+ * 무료 체험 안내. 분석 중에는 이번 분석 뒤 남는 횟수를, 끝난 뒤에는 키 등록을 권한다.
+ * 키를 등록하면 계속 무료로 쓸 수 있다는 점이 핵심이다(체험이 끝나도 막히는 게 아니다).
+ */
+function showTrialNotice(remaining, { done = false } = {}) {
+  let key = "trialNoticeRunning";
+  if (done) key = remaining > 0 ? "trialNoticeDone" : "trialNoticeLast";
+  els.trialNoticeText.textContent = t(key, remaining);
+  els.trialNotice.classList.remove("hidden");
+}
 
 function showStatus(message) {
   els.statusView.classList.remove("hidden");
@@ -128,6 +146,7 @@ function retryAnalysis() {
  * 오류만 보여 주면 사용자가 무엇을 해야 할지 모르는 경우, 해결 방법을 버튼으로 둔다.
  * - 한도 초과: 다시 시도, 경제형 모델로 바꿔 다시 시도, 사용량 확인, 결제 설정
  * - API 키 없음: 시작 가이드
+ * - 무료 체험 실패(다 씀·한도·서버 사정): 내 키 등록(시작 가이드)
  */
 async function showErrorActions(code) {
   els.errorActions.replaceChildren();
@@ -151,6 +170,9 @@ async function showErrorActions(code) {
     items.push(hint);
   } else if (code === "MISSING_API_KEY") {
     items.push(actionButton(t("resultsOpenGuide"), () => window.open(GUIDE_URL, "_blank"), true));
+  } else if (code === "TRIAL_EXHAUSTED" || code === "TRIAL_IP_LIMIT" || code === "TRIAL_UNAVAILABLE" || (code === "REQUEST_FAILED" && trialMode)) {
+    items.push(actionButton(t("trialGetKeyButton"), () => window.open(GUIDE_URL, "_blank"), true));
+    if (code === "TRIAL_UNAVAILABLE") items.push(actionButton(t("resultsRetry"), retryAnalysis));
   } else if (code === "BUDGET_EXCEEDED" || code === "RATE_LIMITED") {
     items.push(actionButton(t("resultsOpenSettings"), () => chrome.runtime.openOptionsPage(), true));
   }
@@ -435,16 +457,24 @@ async function runNewAnalysis() {
 
   try {
     const settings = await getSettings();
-    showEstimate(settings, pageInfoPromise);
+    trialMode = await willUseTrial();
+    // 체험은 개발자가 비용을 내므로 내 예상 비용을 보여 주지 않는다.
+    if (!trialMode) showEstimate(settings, pageInfoPromise);
+    let trialRemaining = null;
 
     for await (const event of analyzeYouTubeVideoStream(videoUrl, {
       model: settings.model,
       customPrompt: settings.customPrompt,
       reportLanguage: settings.reportLanguage,
       reportLength: settings.reportLength,
+      allowTrial: true,
+      durationSeconds: videoDuration(pageInfoPromise),
     })) {
       if (event.type === "status") {
         showStatus(event.message);
+      } else if (event.type === "trial") {
+        trialRemaining = event.remaining;
+        showTrialNotice(trialRemaining);
       } else if (event.type === "delta") {
         renderReport(event.markdown);
       } else if (event.type === "done") {
@@ -473,8 +503,12 @@ async function runNewAnalysis() {
         showPrintSource(savedEntry);
         showQa(savedEntry);
 
-        await recordSuccessfulAnalysis();
-        maybeAskForReview();
+        if (event.result.trial) {
+          showTrialNotice(trialRemaining ?? 0, { done: true });
+        } else {
+          await recordSuccessfulAnalysis();
+          maybeAskForReview();
+        }
 
         // popup이 열려있다면 히스토리/사용량을 즉시 갱신할 수 있도록 알린다.
         chrome.runtime.sendMessage({ action: "analysisComplete", result: savedEntry }, () => {
@@ -500,8 +534,7 @@ async function runNewAnalysis() {
  * 없으면(팝업·오른쪽 클릭으로 연 경우) 시청 페이지에서 읽는다.
  */
 async function showEstimate(settings, pageInfoPromise) {
-  let duration = Number.isFinite(durationParam) && durationParam > 0 ? durationParam : null;
-  if (!duration) duration = (await pageInfoPromise)?.lengthSeconds ?? null;
+  const duration = await videoDuration(pageInfoPromise);
   const estimate = estimateAnalysisCost(duration, settings.model, settings.reportLength);
   if (!estimate || finalEntry) return;
   els.statusEstimate.textContent = t(
@@ -510,6 +543,12 @@ async function showEstimate(settings, pageInfoPromise) {
     String(Math.max(1, Math.round(duration / 60)))
   );
   els.statusEstimate.classList.remove("hidden");
+}
+
+/** 영상 길이(초). YouTube 탭이 알려 준 값을 먼저 쓰고, 없으면 시청 페이지에서 읽는다. 모르면 null. */
+async function videoDuration(pageInfoPromise) {
+  if (Number.isFinite(durationParam) && durationParam > 0) return durationParam;
+  return (await pageInfoPromise)?.lengthSeconds ?? null;
 }
 
 /** 인쇄·PDF에만 보이는 원본 영상 주소. */
@@ -530,6 +569,8 @@ const qa = {
   costHint: document.getElementById("qa-cost-hint"),
   submit: document.getElementById("qa-submit"),
   error: document.getElementById("qa-error"),
+  needsKey: document.getElementById("qa-needs-key"),
+  guideBtn: document.getElementById("qa-guide-btn"),
 };
 let qaBusy = false;
 
@@ -577,6 +618,14 @@ function showQa(entry) {
   qa.useVideo.disabled = !entry.url;
   renderQaList(entry.qa ?? []);
   updateQaCostHint();
+  // 질문은 무료 체험에 들어 있지 않다(내 키로만). 키가 없으면 입력을 막고 키 등록을 안내한다.
+  getApiKey().then((key) => {
+    const locked = !key;
+    qa.input.disabled = locked;
+    qa.submit.disabled = locked;
+    qa.useVideo.disabled = locked || !entry.url;
+    qa.needsKey.classList.toggle("hidden", !locked);
+  });
 }
 
 async function submitQuestion() {
@@ -636,6 +685,7 @@ function setupQa() {
     }
   });
   qa.useVideo.addEventListener("change", updateQaCostHint);
+  qa.guideBtn.addEventListener("click", () => window.open(GUIDE_URL, "_blank"));
 }
 
 /**
@@ -697,5 +747,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // 긴 리포트 맨 아래까지 내려가지 않아도 되도록, 안내 옆에도 같은 버튼을 둔다.
   els.noticeReanalyzeBtn.addEventListener("click", reanalyzeCurrent);
   els.sampleGuideBtn.addEventListener("click", () => window.open(GUIDE_URL, "_blank"));
+  els.trialGuideBtn.addEventListener("click", () => window.open(GUIDE_URL, "_blank"));
   run();
 });

@@ -688,5 +688,50 @@
   },
   "popupBudgetReached": {
     "message": "Monthly budget reached: $1 / $2"
+  },
+  "trialNoticeRunning": {
+    "message": "Analyzing with a free trial, no API key needed. $1 free analyses will be left after this one."
+  },
+  "trialNoticeDone": {
+    "message": "This report was made with a free trial ($1 left). Add your own Gemini API key to keep using View Digest for free, with no limit on the number of analyses."
+  },
+  "trialNoticeLast": {
+    "message": "That was your last free trial. Add your own Gemini API key (free, takes a minute) to keep going."
+  },
+  "trialGetKeyButton": {
+    "message": "Add my API key"
+  },
+  "trialExhausted": {
+    "message": "You've used all your free trials. Add your own Gemini API key (free, takes a minute) to keep analyzing."
+  },
+  "trialIpLimit": {
+    "message": "Too many free trials were used on this network today. Try again tomorrow, or add your own Gemini API key."
+  },
+  "trialUnavailable": {
+    "message": "The free trial isn't available right now (today's trial capacity is used up, or it's under maintenance). Try again later, or add your own Gemini API key."
+  },
+  "trialConnectFailed": {
+    "message": "Couldn't reach the free trial server. Check your connection, or add your own Gemini API key."
+  },
+  "trialVideoTooLong": {
+    "message": "The free trial only covers videos up to $1 minutes. Add your own Gemini API key to analyze longer videos."
+  },
+  "qaNeedsKey": {
+    "message": "Questions aren't part of the free trial. Add your own Gemini API key to use them."
+  },
+  "popupTrialRemaining": {
+    "message": "$1 free analyses left — no API key needed."
+  },
+  "popupTrialUsedUp": {
+    "message": "You've used all your free trials. Add a Gemini API key (free) to continue."
+  },
+  "welcomeTrialHeading": {
+    "message": "Try it now, no key needed"
+  },
+  "welcomeTrialDesc": {
+    "message": "You can analyze $1 videos of your choice for free without an API key. Open a YouTube video and click the ⚡ Analyze video button."
+  },
+  "welcomeTrialNext": {
+    "message": "If you like it, add your own key with the steps below. With your own key you can keep using it for free, with no limit on the number of analyses."
   }
 }
