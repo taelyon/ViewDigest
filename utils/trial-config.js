@@ -6,4 +6,4 @@
 //
 // 예: "https://viewdigest-trial.<계정>.workers.dev"  (끝에 / 없이)
 
-export const TRIAL_ENDPOINT = "";
+export const TRIAL_ENDPOINT = "https://viewdigest-trial.taelyon.workers.dev";

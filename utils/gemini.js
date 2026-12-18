@@ -583,7 +583,7 @@ function trialError(error, httpStatus) {
     case "TRIAL_REGION":
       return new GeminiApiError(t("trialRegion"), ERROR_CODES.TRIAL_REGION, error);
     case "VIDEO_TOO_LONG":
-      return new GeminiApiError(t("trialVideoTooLong", error.maxMinutes ?? 60), ERROR_CODES.REQUEST_FAILED, error);
+      return new GeminiApiError(t("trialVideoTooLong", error.maxMinutes ?? 40), ERROR_CODES.REQUEST_FAILED, error);
     case "UPSTREAM":
       return errorFromGeminiBody(error.status, { error: { message: error.message } });
     default:
