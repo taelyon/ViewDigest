@@ -19,7 +19,7 @@ API 키가 없는 사용자도 설치하자마자 **내가 고른 영상 몇 개
 |---|---|---|
 | 설치(브라우저)마다 평생 | 3회 | `TRIAL_LIMIT` |
 | 같은 IP에서 하루 | 10회 | `IP_DAILY_LIMIT` |
-| 서버 전체 하루 (태평양 시간 자정 초기화) | 20회 | `DAILY_TRIAL_LIMIT` |
+| 서버 전체 하루 (태평양 시간 자정 초기화) | 100회 | `DAILY_TRIAL_LIMIT` |
 | 서버 전체 하루 예상 비용 (결제를 켠 키일 때의 안전장치) | $3 | `DAILY_BUDGET_USD` |
 | 영상 길이 | 60분 이하 | `MAX_VIDEO_MINUTES` |
 
@@ -50,7 +50,7 @@ API 키가 없는 사용자도 설치하자마자 **내가 고른 영상 몇 개
 
 사용자가 늘어 하루 한도로 부족해지면, 같은 프로젝트에 결제를 켜고 `GEMINI_FREE_TIER = "false"`,
 `DAILY_TRIAL_LIMIT`를 더 크게(또는 `0`) 바꿔 배포하면 됩니다. 확장프로그램은 다시 제출할 필요가 없습니다.
-그때의 **비용 감각** (Gemini 3.7 Flash): 10분 영상 보통 분량 한 번에 약 $0.08~0.15이고, `DAILY_BUDGET_USD`가
+그때의 **비용 감각** (Gemini 3.8 Flash): 10분 영상 보통 분량 한 번에 약 $0.08~0.15이고, `DAILY_BUDGET_USD`가
 하루 상한입니다(기본 $3, 한 달 최대 약 $90).
 
 설치 ID와 IP는 원래 값을 저장하지 않고 비밀 값(`HASH_SALT`)을 섞은 해시로만 셉니다. IP 기록은 매일 자정(UTC)
@@ -79,7 +79,7 @@ Windows의 PowerShell 기준입니다. macOS·Linux 터미널에서도 명령은
 1. [Google AI Studio → API 키](https://aistudio.google.com/apikey)에서 **Create API key** → **새 프로젝트에서
    만들기**(예: `viewdigest-trial`).
 2. 이 프로젝트에는 **결제를 설정하지 않습니다.** 그래야 무료 등급으로 남아 요금이 청구되지 않습니다.
-3. [ai.dev/rate-limit](https://ai.dev/rate-limit)에서 이 프로젝트의 `gemini-3.7-flash`(또는 쓰려는 모델) 하루
+3. [ai.dev/rate-limit](https://ai.dev/rate-limit)에서 이 프로젝트의 `gemini-3.8-flash`(또는 쓰려는 모델) 하루
    요청 한도(RPD)를 확인하고, `wrangler.toml`의 `DAILY_TRIAL_LIMIT`를 그보다 조금 낮게 고칩니다.
    무료 한도가 없는 모델이면 무료 한도가 있는 모델로 `TRIAL_MODEL`을 바꿉니다.
 
