@@ -579,6 +579,7 @@ function trialError(error, httpStatus) {
     case "TRIAL_IP_LIMIT":
       return new GeminiApiError(t("trialIpLimit"), ERROR_CODES.TRIAL_IP_LIMIT, error);
     case "TRIAL_UNAVAILABLE":
+    case "SERVER_ERROR":
       return new GeminiApiError(t("trialUnavailable"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
     case "TRIAL_REGION":
       return new GeminiApiError(t("trialRegion"), ERROR_CODES.TRIAL_REGION, error);

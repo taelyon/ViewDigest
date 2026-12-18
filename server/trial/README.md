@@ -155,6 +155,25 @@ npx wrangler deploy
   (예: $30)을 거세요.
 - **Cloudflare 비용:** 무료 플랜(하루 요청 10만 건, Durable Objects 포함)으로 충분합니다.
 
+### 문제가 생겼을 때
+
+먼저 아래처럼 상태를 확인합니다(체험 횟수를 쓰지 않습니다). 확장프로그램 ID는 아무 32자(a–p)나 됩니다.
+
+```powershell
+curl.exe -H "Origin: chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "https://<주소>/v1/trial/status?installId=00000000-0000-4000-8000-000000000000"
+```
+
+| 결과 | 뜻과 해결 |
+|---|---|
+| `{"enabled":true,"limit":3,"remaining":3}` | 정상 |
+| `{"enabled":false,"limit":0,"remaining":0}` | 서버에 `GEMINI_API_KEY`가 없습니다. 대시보드 **Settings → Variables and Secrets**에서 이름을 정확히, 유형을 **Secret**으로 넣으세요. 유형을 Text로 넣으면 다음 배포 때 지워질 수 있습니다. |
+| `"reason":"REGION"` | 요청한 곳이 EEA·영국·스위스라 무료 등급 키로는 체험을 줄 수 없습니다. |
+
+확장프로그램에서 "무료 체험 서버에 연결하지 못했어요"가 나오고 개발자 도구(F12) 콘솔에
+`No 'Access-Control-Allow-Origin' header`가 보이면, 서버가 응답을 만들기 전에 Cloudflare가 요청을 끊은
+것입니다(요청당 CPU 한도 초과, 배포 중 등). 대시보드의 **Observability(Workers Logs)**에서
+`Exceeded CPU`나 오류 내용을 확인하세요.
+
 ## 개발과 테스트
 
 ```powershell
@@ -162,7 +181,7 @@ npm test            # 서버 단위 테스트 (Node 20 이상)
 npx wrangler dev    # http://127.0.0.1:8787 에서 실행
 ```
 `wrangler dev`에서 실제 Gemini 대신 가짜 서버를 쓰려면 `--var GEMINI_API_BASE:http://127.0.0.1:8788/v1beta`처럼
-주소를 바꾸고, 시청 페이지 길이 확인을 끄려면 `--var CHECK_VIDEO_LENGTH:false`를 붙입니다. 압축을 푼
+주소를 바꿉니다(시청 페이지 길이 확인은 기본으로 꺼져 있습니다). 압축을 푼
 확장프로그램의 `utils/trial-config.js`를 `http://127.0.0.1:8787`로 바꾸면 브라우저에서 끝까지 시험할 수 있습니다.
 
 | 파일 | 하는 일 |
