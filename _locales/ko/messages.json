@@ -710,6 +710,9 @@
   "trialUnavailable": {
     "message": "지금은 무료 체험을 쓸 수 없어요(오늘 체험 한도 소진 또는 점검 중). 잠시 뒤 다시 시도하거나 내 Gemini API 키를 등록해 주세요."
   },
+  "trialRegion": {
+    "message": "이 지역에서는 무료 체험을 제공하지 않아요. 내 Gemini API 키를 등록하면(무료, 1분) 바로 분석할 수 있어요."
+  },
   "trialConnectFailed": {
     "message": "무료 체험 서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 내 Gemini API 키를 등록해 주세요."
   },

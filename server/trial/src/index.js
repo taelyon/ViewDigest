@@ -33,6 +33,10 @@ export class TrialLimiter extends DurableObject {
     return this.core.settle(reservation, options);
   }
 
+  closeDay() {
+    return this.core.closeDay();
+  }
+
   async alarm() {
     await this.core.forgetOldDays(new Date().toISOString().slice(0, 10));
   }

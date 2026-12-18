@@ -11,8 +11,14 @@ compatibility_date = "2026-11-01"
 TRIAL_LIMIT = "3"
 # 같은 IP에서 하루에 받을 체험 분석 수(설치를 반복해 횟수를 늘리는 남용 방지)
 IP_DAILY_LIMIT = "10"
-# 서버 전체 하루 예상 비용 상한(USD). 넘으면 그날은 체험을 멈춘다.
+# 서버 전체 하루 체험 분석 수(미국 태평양 시간 자정에 초기화). 무료 키의 하루 요청 한도(RPD)보다
+# 조금 낮게 잡는다. https://ai.dev/rate-limit 에서 TRIAL_MODEL의 한도를 확인하세요. 0이면 제한 없음.
+DAILY_TRIAL_LIMIT = "20"
+# 서버 전체 하루 예상 비용 상한(USD). 결제를 켠 키일 때의 안전장치다(무료 키는 실제로 청구되지 않음).
 DAILY_BUDGET_USD = "3"
+# Gemini API 무료 등급 키면 "true". 무료 등급은 EEA·영국·스위스 사용자에게 제공할 수 없어 그 지역은
+# 체험을 막는다. 프로젝트에 결제를 켜면 "false"로 바꾼다.
+GEMINI_FREE_TIER = "true"
 # 체험에 쓰는 모델과 받을 수 있는 영상 길이
 TRIAL_MODEL = "gemini-3.7-flash"
 MAX_VIDEO_MINUTES = "60"

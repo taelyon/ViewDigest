@@ -710,6 +710,9 @@
   "trialUnavailable": {
     "message": "La prueba gratuita no está disponible ahora (se agotó la capacidad de hoy o está en mantenimiento). Inténtalo más tarde o añade tu propia clave de API de Gemini."
   },
+  "trialRegion": {
+    "message": "La prueba gratuita no está disponible en tu región. Añade tu propia clave de API de Gemini (gratis, en un minuto) para empezar a analizar."
+  },
   "trialConnectFailed": {
     "message": "No se pudo conectar con el servidor de prueba gratuita. Revisa tu conexión o añade tu propia clave de API de Gemini."
   },

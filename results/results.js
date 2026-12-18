@@ -170,7 +170,7 @@ async function showErrorActions(code) {
     items.push(hint);
   } else if (code === "MISSING_API_KEY") {
     items.push(actionButton(t("resultsOpenGuide"), () => window.open(GUIDE_URL, "_blank"), true));
-  } else if (code === "TRIAL_EXHAUSTED" || code === "TRIAL_IP_LIMIT" || code === "TRIAL_UNAVAILABLE" || (code === "REQUEST_FAILED" && trialMode)) {
+  } else if (code === "TRIAL_EXHAUSTED" || code === "TRIAL_IP_LIMIT" || code === "TRIAL_UNAVAILABLE" || code === "TRIAL_REGION" || (code === "REQUEST_FAILED" && trialMode)) {
     items.push(actionButton(t("trialGetKeyButton"), () => window.open(GUIDE_URL, "_blank"), true));
     if (code === "TRIAL_UNAVAILABLE") items.push(actionButton(t("resultsRetry"), retryAnalysis));
   } else if (code === "BUDGET_EXCEEDED" || code === "RATE_LIMITED") {

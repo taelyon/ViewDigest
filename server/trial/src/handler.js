@@ -9,6 +9,12 @@
 //   POST /v1/trial/analyze              { installId, videoUrl, language, length, durationSeconds? }
 //                                       → Gemini의 SSE 스트림을 그대로 전달
 //
+// 개발자 키는 기본적으로 Gemini API 무료 등급 키다(GEMINI_FREE_TIER). 무료 등급은
+//   - 분당·하루 요청 한도가 있어, 분당 한도에 걸리면 잠시 뒤 한 번 다시 시도하고, 하루 한도에 걸리면
+//     그날(태평양 시간) 체험을 멈춘다.
+//   - Gemini API 약관상 EEA·영국·스위스 사용자에게 제공할 수 없어, 그 지역에서는 체험을 막는다.
+// 프로젝트에 결제를 켜면 GEMINI_FREE_TIER = "false"로 바꾼다.
+//
 // 이 파일은 Cloudflare 전용 API를 쓰지 않아 Node(테스트)에서도 그대로 돌아간다.
 
 import { getSystemInstruction, getUserPrompt, REPORT_LANGUAGES, REPORT_LENGTHS } from "../../../utils/prompt.js";
@@ -21,6 +27,17 @@ const ASSUMED_VIDEO_SECONDS = 20 * 60;
 // Gemini가 첫 글자를 보내기까지(영상 처리) 한참 걸리므로, 그동안 연결이 끊기지 않게 주석 줄을 보낸다.
 const HEARTBEAT_MS = 15_000;
 const VIDEO_PAGE_TIMEOUT_MS = 4_000;
+// 분당 한도(429)에 걸렸을 때 다시 시도하기까지 기다리는 시간. Google이 알려 준 값이 이보다 길면
+// 다시 시도하지 않고 "지금은 체험을 쓸 수 없음"으로 끝낸다.
+const DEFAULT_RETRY_MS = 10_000;
+const MAX_RETRY_MS = 45_000;
+
+// Gemini API 무료 등급을 제공할 수 없는 지역: EEA(EU 27개국 + 아이슬란드·리히텐슈타인·노르웨이), 영국, 스위스.
+// Cloudflare가 붙여 주는 CF-IPCountry(ISO 국가 코드)로 판단한다.
+const FREE_TIER_BLOCKED_COUNTRIES = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT",
+  "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+];
 
 // 100만 토큰당 USD. 확장프로그램 utils/cost.js와 같은 표다(요금이 바뀌면 둘 다 고친다).
 const FLASH_INTRO = { input: 0.75, output: 3.75, until: "2027-01-01" };
@@ -120,6 +137,34 @@ function trialEnabled(env) {
   return String(env.TRIAL_ENABLED ?? "true") !== "false" && Boolean(env.GEMINI_API_KEY);
 }
 
+function freeTier(env) {
+  return String(env.GEMINI_FREE_TIER ?? "true") !== "false";
+}
+
+/** 무료 등급 키로는 체험을 줄 수 없는 지역에서 온 요청인지. */
+function regionBlocked(request, env) {
+  if (!freeTier(env)) return false;
+  const country = (request.headers.get("CF-IPCountry") ?? "").toUpperCase();
+  const blocked = env.BLOCKED_COUNTRIES
+    ? String(env.BLOCKED_COUNTRIES).split(",").map((c) => c.trim().toUpperCase()).filter(Boolean)
+    : FREE_TIER_BLOCKED_COUNTRIES;
+  return blocked.includes(country);
+}
+
+/** Gemini 429 응답이 하루 한도 때문인지(분당 한도가 아니라). */
+function isDailyQuota(details) {
+  return /PerDay|per day|daily/i.test(JSON.stringify(details ?? ""));
+}
+
+/** Gemini 429 응답의 RetryInfo("23s")에서 기다릴 시간(ms). 없으면 기본값. */
+function retryDelayMs(details) {
+  const info = (details?.error?.details ?? []).find((d) => String(d?.["@type"] ?? "").endsWith("RetryInfo"));
+  const seconds = Number.parseFloat(String(info?.retryDelay ?? ""));
+  return Number.isFinite(seconds) ? Math.ceil(seconds * 1000) + 500 : DEFAULT_RETRY_MS;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // ---------------------------------------------------------------------
 // 영상 길이 확인 (긴 영상은 체험에서 받지 않는다)
 // ---------------------------------------------------------------------
@@ -164,6 +209,7 @@ export async function handleRequest(request, env, deps) {
     const installId = url.searchParams.get("installId") ?? "";
     if (!INSTALL_ID_RE.test(installId)) return fail("BAD_REQUEST", 400, origin);
     if (!trialEnabled(env)) return json({ enabled: false, limit: 0, remaining: 0 }, 200, origin);
+    if (regionBlocked(request, env)) return json({ enabled: false, limit: 0, remaining: 0, reason: "REGION" }, 200, origin);
     const salt = env.HASH_SALT ?? "view-digest";
     const status = await deps.limiter().status(await sha256(`${salt}:install:${installId}`));
     return json({ enabled: status.available, limit: status.limit, remaining: status.remaining }, 200, origin);
@@ -178,6 +224,7 @@ export async function handleRequest(request, env, deps) {
 
 async function analyze(request, env, deps, origin, fetchImpl) {
   if (!trialEnabled(env)) return fail("TRIAL_UNAVAILABLE", 503, origin);
+  if (regionBlocked(request, env)) return fail("TRIAL_REGION", 403, origin);
 
   let body;
   try {
@@ -251,22 +298,36 @@ async function analyze(request, env, deps, origin, fetchImpl) {
     try {
       await send(": started\n\n");
       const base = env.GEMINI_API_BASE || DEFAULT_GEMINI_API_BASE;
-      const upstream = await fetchImpl(`${base}/models/${model}:streamGenerateContent?alt=sse`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(geminiBody),
-      });
+      const callGemini = () =>
+        fetchImpl(`${base}/models/${model}:streamGenerateContent?alt=sse`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify(geminiBody),
+        });
+
+      let upstream = await callGemini();
+      let details = null;
+      // 분당 한도에 걸렸으면(동시에 여러 명이 체험하는 경우) 잠시 기다렸다가 한 번 다시 시도한다.
+      // 기다리는 동안에도 heartbeat가 나가 연결은 유지된다.
+      if (upstream.status === 429) {
+        details = await upstream.json().catch(() => null);
+        const wait = retryDelayMs(details);
+        if (!isDailyQuota(details) && wait <= MAX_RETRY_MS) {
+          await sleep(wait);
+          upstream = await callGemini();
+          details = null;
+        }
+      }
 
       if (!upstream.ok) {
         stopHeartbeat();
-        const details = await upstream.json().catch(() => null);
+        details ??= await upstream.json().catch(() => null);
         const message = details?.error?.message ?? `HTTP ${upstream.status}`;
+        const quotaHit = upstream.status === 429 || details?.error?.status === "RESOURCE_EXHAUSTED";
+        // 하루 한도가 끝났으면 오늘(태평양 시간) 남은 체험을 모두 멈춘다. 다음 사람도 바로 안내받는다.
+        if (quotaHit && isDailyQuota(details)) await limiter.closeDay();
         // 개발자 키의 한도 초과는 사용자가 어쩔 수 없는 일이므로 "체험 서버가 바쁨"으로 알린다.
-        await sendError(
-          upstream.status === 429 || details?.error?.status === "RESOURCE_EXHAUSTED"
-            ? { code: "TRIAL_UNAVAILABLE" }
-            : { code: "UPSTREAM", status: upstream.status, message }
-        );
+        await sendError(quotaHit ? { code: "TRIAL_UNAVAILABLE" } : { code: "UPSTREAM", status: upstream.status, message });
         await settle({ refund: true });
         return;
       }

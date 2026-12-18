@@ -57,7 +57,8 @@ View Digest
 
 ■ 주의사항
 - 내 키로 분석하면 API 비용은 사용자 본인의 Google 계정으로 청구됩니다. 표시되는 금액은 추정치입니다.
-- 무료 체험은 60분 이하 영상만 분석하며, 질문하기·채널 자동 분석은 내 API 키가 있어야 쓸 수 있습니다.
+- 무료 체험은 60분 이하 영상만 분석하며, 하루 체험 수가 정해져 있고 EEA·영국·스위스에서는 제공되지 않습니다.
+  질문하기·채널 자동 분석은 내 API 키가 있어야 쓸 수 있습니다.
 - 비공개·연령 제한 영상은 분석이 제한될 수 있습니다.
 - 리포트는 원본 영상의 2차 저작물이므로, 외부 공유 시 원저작권을 준수하세요.
 ```
@@ -117,7 +118,8 @@ in your browser.
 
 ■ Notes
 - With your own key, API usage is billed to your own Google account. The amounts shown are estimates.
-- The free trial covers videos up to 60 minutes. Questions and channel auto-analysis need your own API key.
+- The free trial covers videos up to 60 minutes, has a daily cap, and isn't available in the EEA, UK or
+  Switzerland. Questions and channel auto-analysis need your own API key.
 - Private or age-restricted videos may not be analyzable.
 - Reports are derivative works of the original videos; respect the original copyright when sharing them.
 ```
@@ -273,17 +275,19 @@ https://taelyon.github.io/ViewDigest/privacy-policy.html
 ## v1.4.0 제출 메모 (API 키 없이 무료 체험)
 
 API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없으면 개발자의 체험 서버(`server/trial/`)가
-설치마다 3회까지 대신 분석합니다. 업로드할 파일은 `dist/viewdigest-1.4.0.zip`입니다.
+설치마다 3회까지 대신 분석합니다. 체험 서버는 개발자의 **무료 등급** Gemini 키를 쓰므로 비용이 들지 않고,
+하루 체험 총량은 그 키의 무료 한도에 맞춥니다. 무료 등급 약관상 EEA·영국·스위스에서는 체험을 숨깁니다.
+업로드할 파일은 `dist/viewdigest-1.4.0.zip`입니다.
 
 ### 제출 전에 꼭 할 일
 
-**0. 체험 서버 배포** — `server/trial/README.md`의 1~3단계(체험 전용 키, `wrangler secret put`,
-`wrangler deploy`). 나온 주소를 `utils/trial-config.js`의 `TRIAL_ENDPOINT`에 넣고 main에 반영한 뒤
+**0. 체험 서버 배포** — `server/trial/README.md`의 1~3단계(결제를 켜지 않은 체험 전용 무료 키,
+하루 한도 확인 후 `DAILY_TRIAL_LIMIT` 조정, `wrangler secret put`, `wrangler deploy`). 나온 주소를 `utils/trial-config.js`의 `TRIAL_ENDPOINT`에 넣고 main에 반영한 뒤
 `scripts/package.sh`로 zip을 만듭니다. 출력에 `· 무료 체험 서버: https://…`가 보여야 합니다.
 주소가 비어 있으면 체험이 꺼진 채(지금까지와 같은 동작) 패키징되고 경고가 나옵니다.
 
 **1. 개인정보처리방침 확인** — 시크릿 창에서 최종 수정일 2026년 12월 18일, "2-1. API 키 없이 무료 체험을
-쓸 때" 항이 보이는지 확인합니다. https://taelyon.github.io/ViewDigest/privacy-policy.html
+쓸 때" 항(무료 등급 데이터 활용, 제외 지역 포함)이 보이는지 확인합니다. https://taelyon.github.io/ViewDigest/privacy-policy.html
 
 ### 대시보드
 
@@ -301,8 +305,9 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
 ### 게시된 뒤
 
 - `server/trial/README.md` 5단계: 스토어 ID를 `ALLOWED_EXTENSION_IDS`에 넣고 다시 배포합니다.
-- 처음 며칠은 Cloudflare 지표와 Google Cloud 결제 화면에서 하루 비용을 확인하고, 필요하면
-  `DAILY_BUDGET_USD`·`TRIAL_LIMIT`·`TRIAL_MODEL`을 조정합니다(확장프로그램 재제출 필요 없음).
+- 처음 며칠은 Cloudflare 지표와 [ai.dev/rate-limit](https://ai.dev/rate-limit)에서 체험이 하루 한도에 얼마나
+  닿는지 확인하고, 필요하면 `DAILY_TRIAL_LIMIT`·`TRIAL_LIMIT`·`TRIAL_MODEL`을 조정합니다(확장프로그램
+  재제출 필요 없음). 자주 마감되면 결제를 켜는 방법이 `server/trial/README.md`에 있습니다.
 - 태그: 게시한 zip을 만든 main 커밋에 `v1.4.0`. 다음 버전은 1.4.1 이상.
 
 ### v1.3.0에서 바뀐 점 (사용자에게 보이는 것)
@@ -312,7 +317,8 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
 - 팝업: 키가 없으면 "API 키 없이 무료 체험 N회가 남았어요". 다 쓰면 키 등록 안내.
 - 시작 가이드 맨 위에 "키 없이 바로 써 보기" 카드.
 - 질문하기는 키가 있어야 쓸 수 있다는 안내와 키 등록 버튼.
-- 체험을 다 썼거나(설치·네트워크 한도), 서버의 하루 예산이 찼을 때 각각 알맞은 안내와 키 등록 버튼.
+- 체험을 다 썼거나(설치·네트워크 한도), 서버의 하루 체험 수가 찼거나, 체험을 제공하지 않는 지역일 때 각각
+  알맞은 안내와 키 등록 버튼.
 - 키가 있는 사용자는 바뀌는 것이 없습니다.
 
 ## v1.3.0 제출 메모 (게시된 v1.2.2 다음 버전)
