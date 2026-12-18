@@ -57,7 +57,7 @@ View Digest
 
 ■ 주의사항
 - 내 키로 분석하면 API 비용은 사용자 본인의 Google 계정으로 청구됩니다. 표시되는 금액은 추정치입니다.
-- 무료 체험은 60분 이하 영상만 분석하며, 하루 체험 수가 정해져 있고 EEA·영국·스위스에서는 제공되지 않습니다.
+- 무료 체험은 40분 이하 영상만 분석하며, 하루 체험 수가 정해져 있고 EEA·영국·스위스에서는 제공되지 않습니다.
   질문하기·채널 자동 분석은 내 API 키가 있어야 쓸 수 있습니다.
 - 비공개·연령 제한 영상은 분석이 제한될 수 있습니다.
 - 리포트는 원본 영상의 2차 저작물이므로, 외부 공유 시 원저작권을 준수하세요.
@@ -118,7 +118,7 @@ in your browser.
 
 ■ Notes
 - With your own key, API usage is billed to your own Google account. The amounts shown are estimates.
-- The free trial covers videos up to 60 minutes, has a daily cap, and isn't available in the EEA, UK or
+- The free trial covers videos up to 40 minutes, has a daily cap, and isn't available in the EEA, UK or
   Switzerland. Questions and channel auto-analysis need your own API key.
 - Private or age-restricted videos may not be analyzable.
 - Reports are derivative works of the original videos; respect the original copyright when sharing them.
@@ -312,7 +312,7 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
 
 ### v1.3.0에서 바뀐 점 (사용자에게 보이는 것)
 
-- API 키가 없으면 YouTube에서 "⚡ 영상 분석"을 눌렀을 때 무료 체험으로 분석합니다(설치마다 3회, 60분 이하 영상).
+- API 키가 없으면 YouTube에서 "⚡ 영상 분석"을 눌렀을 때 무료 체험으로 분석합니다(설치마다 3회, 40분 이하 영상).
   리포트 위에 남은 횟수와 "내 API 키 등록하기" 버튼이 보입니다.
 - 팝업: 키가 없으면 "API 키 없이 무료 체험 N회가 남았어요". 다 쓰면 키 등록 안내.
 - 시작 가이드 맨 위에 "키 없이 바로 써 보기" 카드.

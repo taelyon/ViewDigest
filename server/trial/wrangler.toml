@@ -20,9 +20,10 @@ DAILY_BUDGET_USD = "3"
 # Gemini API 무료 등급 키면 "true". 무료 등급은 EEA·영국·스위스 사용자에게 제공할 수 없어 그 지역은
 # 체험을 막는다. 프로젝트에 결제를 켜면 "false"로 바꾼다.
 GEMINI_FREE_TIER = "true"
-# 체험에 쓰는 모델과 받을 수 있는 영상 길이
+# 체험에 쓰는 모델과 받을 수 있는 영상 길이. 영상은 1초에 약 100토큰이라 한 번의 분석이 분당 토큰 한도
+# (TPM)를 넘지 않게 TPM ÷ 6,000분 이하로 둔다(gemini-3.8-flash 무료 TPM 250,000 → 40분).
 TRIAL_MODEL = "gemini-3.8-flash"
-MAX_VIDEO_MINUTES = "60"
+MAX_VIDEO_MINUTES = "40"
 # 스토어에서 받은 확장프로그램 ID(쉼표로 여러 개: Chrome, Edge, 웨일). 비워 두면 모든 확장프로그램 허용.
 ALLOWED_EXTENSION_IDS = ""
 # "false"로 바꾸면 체험을 끈다(확장프로그램은 체험 버튼을 숨기고 API 키 등록을 안내한다).
