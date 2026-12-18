@@ -135,6 +135,17 @@ if [ ${#missing[@]} -gt 0 ]; then
   exit 1
 fi
 
+# ── 무료 체험 서버 주소 ─────────────────────────────────────────────────
+# 비어 있으면 체험 없이(지금까지처럼 API 키 등록만 안내) 패키징된다. 막지는 않고 알리기만 한다.
+trial_endpoint=$(sed -n 's/^export const TRIAL_ENDPOINT = "\([^"]*\)".*/\1/p' "$staging/utils/trial-config.js")
+if [ -z "$trial_endpoint" ]; then
+  warn "utils/trial-config.js의 TRIAL_ENDPOINT가 비어 있어, API 키 없는 무료 체험이 꺼진 채 패키징됩니다."
+elif [[ "$trial_endpoint" != https://* || "$trial_endpoint" == */ ]]; then
+  fail "TRIAL_ENDPOINT \"$trial_endpoint\"는 https://로 시작하고 /로 끝나지 않아야 합니다."
+else
+  echo "· 무료 체험 서버: $trial_endpoint"
+fi
+
 # ── zip ────────────────────────────────────────────────────────────────
 mkdir -p dist
 out="dist/viewdigest-$version.zip"

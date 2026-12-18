@@ -14,6 +14,7 @@ import { getUsageStats, checkRateLimit, formatUsd } from "../utils/cost.js";
 import { t, localizePage, formatDateTime, formatShortDate, formatShortDateTime } from "../utils/i18n.js";
 import { refreshBadge } from "../utils/badge.js";
 import { getApiKey } from "../utils/apikey.js";
+import { getTrialStatus } from "../utils/trial.js";
 
 localizePage();
 
@@ -74,11 +75,18 @@ async function initAnalyzeButton() {
   startBtn.disabled = !tab;
   hint.textContent = tab ? "" : t("popupWatchPageOnly");
 
-  // API 키가 없으면 분석해도 실패하므로, 시작 가이드로 가는 버튼을 먼저 보여 준다.
+  // API 키가 없으면 시작 가이드로 가는 버튼을 함께 보여 준다. 무료 체험이 남아 있으면 키 없이도
+  // 분석할 수 있으니 그렇게 안내하고, 아니면 분석해도 실패하므로 키 등록부터 안내한다.
   const hasKey = Boolean(await getApiKey());
   document.getElementById("setup-guide-btn").classList.toggle("hidden", hasKey);
   if (!hasKey) {
-    hint.textContent = t("popupNoKey");
+    const trial = await getTrialStatus();
+    if (trial?.enabled && trial.remaining > 0) {
+      hint.textContent = t("popupTrialRemaining", trial.remaining);
+      if (tab) showVideoState(tab, startBtn, hint, { showEstimate: false });
+    } else {
+      hint.textContent = t(trial?.enabled ? "popupTrialUsedUp" : "popupNoKey");
+    }
     return;
   }
   if (tab) showVideoState(tab, startBtn, hint);
@@ -87,7 +95,7 @@ async function initAnalyzeButton() {
 // 지금 탭의 영상을 이미 분석했으면 버튼을 "저장된 요약 보기"로 바꾸고, 아니면 예상 비용을 보여 준다.
 let savedEntryId = null;
 
-async function showVideoState(tab, startBtn, hint) {
+async function showVideoState(tab, startBtn, hint, { showEstimate = true } = {}) {
   // 영상 길이는 YouTube 탭의 content.js만 안다. 확장 설치 전에 열린 탭이면 답이 없다.
   const info = await chrome.tabs
     .sendMessage(tab.id, { action: "getVideoInfo" })
@@ -99,7 +107,7 @@ async function showVideoState(tab, startBtn, hint) {
   if (state.analyzed) {
     savedEntryId = state.entryId;
     startBtn.textContent = t("popupViewSaved");
-  } else if (state.estimate) {
+  } else if (state.estimate && showEstimate) {
     hint.textContent = t("popupEstimate", state.estimate.formatted);
   }
 }

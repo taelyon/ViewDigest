@@ -66,12 +66,17 @@
 <main>
   <p class="lang-switch"><a href="privacy-policy.html" lang="ko">한국어</a> · <strong>English</strong></p>
   <h1>View Digest Privacy Policy</h1>
-  <p class="updated">Last updated: November 25, 2026</p>
+  <p class="updated">Last updated: December 18, 2026</p>
 
   <p class="lead">
-    View Digest (&ldquo;the extension&rdquo;) does not run a backend server, and the developer does not collect,
+    When you use View Digest (&ldquo;the extension&rdquo;) with your own API key, the developer does not collect,
     store, or receive your API key, your analyses, or your viewing history in any form. All data either stays
     in your browser or is sent directly to Google (the Gemini API) using your own API key.
+  </p>
+  <p>
+    Only when you analyze with the <strong>free trial</strong> (without an API key) does the minimum information
+    needed for the analysis pass through a trial server run by the developer. See
+    <a href="#trial">2-1. Using the free trial without an API key</a>.
   </p>
 
   <h2>1. Information stored and where</h2>
@@ -105,6 +110,16 @@
         <td><code>chrome.storage.local</code></td>
         <td>Used only to decide when to show the Chrome Web Store review card. It is never sent anywhere.</td>
       </tr>
+      <tr>
+        <td>Free-trial install ID (a random value)</td>
+        <td><code>chrome.storage.sync</code></td>
+        <td>A random value created only when you use the free trial without an API key. It is not linked to your name, email, or any other identity, and is used only to count trial analyses (see 2-1).</td>
+      </tr>
+      <tr>
+        <td>Remaining free trials</td>
+        <td><code>chrome.storage.local</code></td>
+        <td>The number of remaining trials reported by the trial server, kept briefly so it can be shown on screen.</td>
+      </tr>
     </tbody>
   </table>
   <p>
@@ -128,6 +143,43 @@
     developer, so the developer cannot know which videos you analyze. For how Google handles this data, see the
     <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and the
     <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API Terms of Service</a>.
+  </p>
+
+  <h2 id="trial">2-1. Using the free trial without an API key</h2>
+  <p>
+    If you haven&rsquo;t added an API key, you can try a few analyses for free through a trial server that the
+    developer runs and pays for (hosted on Cloudflare Workers). In that case your browser sends the following to
+    the trial server:
+  </p>
+  <ul>
+    <li>The URL and length of the YouTube video you are analyzing</li>
+    <li>Your report language and length settings</li>
+    <li>The free-trial install ID (the random value in the table above)</li>
+    <li>As with any internet connection, the trial server sees the IP address the request comes from.</li>
+  </ul>
+  <p>
+    The trial server sends the video URL and fixed analysis instructions to the Google Gemini API using
+    <strong>the developer&rsquo;s API key</strong>, and passes the generated report straight back to your browser
+    without storing it. As with any other analysis, the report is stored only in your browser.
+  </p>
+  <p>To protect the free trial from abuse, the trial server stores only:</p>
+  <ul>
+    <li>A one-way hash of the install ID (mixed with a secret value), with how many trials that install has used and when it last used one</li>
+    <li>A one-way hash of the IP address, made the same way, with that day&rsquo;s trial count &mdash; deleted the next day</li>
+    <li>The total estimated cost for each day &mdash; deleted after 30 days</li>
+  </ul>
+  <p>
+    The original install ID and IP address, the URLs of the videos you analyze, and report contents are not stored
+    on the trial server. The trial server does not use this information for anything other than the analysis (no
+    advertising or profiling) and does not sell or share it with third parties. Requests pass through
+    Cloudflare&rsquo;s network; see the
+    <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy Policy</a>.
+    &ldquo;Ask about this video&rdquo; and automatic channel analysis are not part of the free trial and always use
+    your own API key.
+  </p>
+  <p>
+    Once you add an API key, all later analyses go directly to Google as described in section 2, and nothing is sent
+    to the trial server.
   </p>
 
   <h2>3. What the extension does on YouTube pages</h2>
@@ -172,6 +224,7 @@
     <li>You can delete your analysis history, subscribed channels, and usage log individually or all at once from the popup or the options page at any time.</li>
     <li>Removing the extension or clearing your browser profile data deletes everything stored locally.</li>
     <li>Because the API key is stored in <code>chrome.storage.sync</code>, if you use Chrome sync you can also delete synced data separately in your Google account settings.</li>
+    <li>The install-ID hash and trial count kept on the trial server are retained to enforce the trial limit. They cannot be turned back into the original install ID and do not identify you. IP-address hashes are deleted the next day.</li>
   </ul>
 
   <h2>6. Children&rsquo;s privacy</h2>

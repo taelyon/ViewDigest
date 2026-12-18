@@ -68,3 +68,12 @@ a.secondary-btn {
 #quota:target {
   border-color: var(--warning);
 }
+
+/* 키 없이 무료 체험 */
+.trial-card {
+  border-color: var(--accent);
+}
+.trial-card .trial-next {
+  margin-top: 12px;
+  margin-bottom: 0;
+}

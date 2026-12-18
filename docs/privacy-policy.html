@@ -66,12 +66,16 @@
 <main>
   <p class="lang-switch"><strong>한국어</strong> · <a href="privacy-policy.en.html" lang="en">English</a></p>
   <h1>View Digest 개인정보처리방침</h1>
-  <p class="updated">최종 수정일: 2026년 11월 25일</p>
+  <p class="updated">최종 수정일: 2026년 12월 18일</p>
 
   <p class="lead">
-    View Digest(&ldquo;이 확장프로그램&rdquo;)는 별도의 백엔드 서버를 운영하지 않으며, 개발자는 사용자의
+    View Digest(&ldquo;이 확장프로그램&rdquo;)를 사용자 본인의 API 키로 쓰는 경우, 개발자는 사용자의
     API 키, 분석 내용, 시청 기록을 어떤 형태로도 수집·저장·전송받지 않습니다. 모든 데이터는 사용자의
-    브라우저 안에만 머무르거나, 사용자 본인의 API 키를 통해 Google(Gemini API)로 직접 전송됩니다.
+    브라우저 안에만 머무르거나, 사용자 본인의 API 키로 Google(Gemini API)에 직접 전송됩니다.
+  </p>
+  <p>
+    API 키 없이 <strong>무료 체험</strong>으로 분석하는 경우에만, 분석에 꼭 필요한 최소한의 정보가 개발자가
+    운영하는 체험 서버를 거칩니다. 자세한 내용은 <a href="#trial">2-1. API 키 없이 무료 체험을 쓸 때</a>를 보세요.
   </p>
 
   <h2>1. 수집하는 정보와 저장 위치</h2>
@@ -105,6 +109,16 @@
         <td><code>chrome.storage.local</code></td>
         <td>웹스토어 리뷰 요청 카드를 언제 보여줄지 정하는 데만 쓰이며, 어디로도 전송되지 않습니다.</td>
       </tr>
+      <tr>
+        <td>무료 체험 설치 ID (무작위 값)</td>
+        <td><code>chrome.storage.sync</code></td>
+        <td>API 키 없이 무료 체험을 쓸 때만 만들어지는 무작위 값입니다. 이름·이메일 등과 연결되지 않으며, 체험 횟수를 세는 데만 쓰입니다(2-1 참고).</td>
+      </tr>
+      <tr>
+        <td>남은 무료 체험 횟수</td>
+        <td><code>chrome.storage.local</code></td>
+        <td>체험 서버가 알려 준 남은 횟수를 화면에 보여 주기 위해 잠시 보관합니다.</td>
+      </tr>
     </tbody>
   </table>
   <p>
@@ -129,6 +143,41 @@
     <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a> 및
     <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API 이용약관</a>을
     참고하세요.
+  </p>
+
+  <h2 id="trial">2-1. API 키 없이 무료 체험을 쓸 때</h2>
+  <p>
+    API 키를 등록하지 않은 사용자는 개발자가 비용을 내는 체험 서버(Cloudflare Workers에서 운영)로 몇 번
+    무료로 분석해 볼 수 있습니다. 이때 브라우저는 다음 정보를 체험 서버로 보냅니다.
+  </p>
+  <ul>
+    <li>분석하려는 YouTube 영상의 URL과 영상 길이</li>
+    <li>리포트 언어와 분량 설정</li>
+    <li>무료 체험 설치 ID (위 표의 무작위 값)</li>
+    <li>인터넷 연결의 특성상, 체험 서버는 요청을 보낸 IP 주소를 알게 됩니다.</li>
+  </ul>
+  <p>
+    체험 서버는 영상 URL과 고정된 분석 지침을 <strong>개발자의 API 키</strong>로 Google Gemini API에 보내고,
+    생성된 리포트를 저장하지 않고 그대로 브라우저에 전달합니다. 리포트는 다른 분석과 마찬가지로 이 브라우저에만
+    저장됩니다.
+  </p>
+  <p>무료 체험을 남용으로부터 지키기 위해, 체험 서버는 다음만 저장합니다.</p>
+  <ul>
+    <li>설치 ID를 비밀 값과 섞어 되돌릴 수 없게 바꾼 값(해시)과, 그 설치가 체험을 쓴 횟수·마지막 사용 시각</li>
+    <li>IP 주소를 같은 방식으로 바꾼 값(해시)과 그날의 체험 횟수 &mdash; 다음 날 삭제됩니다.</li>
+    <li>하루 전체의 예상 비용 합계 &mdash; 30일 뒤 삭제됩니다.</li>
+  </ul>
+  <p>
+    설치 ID와 IP 주소의 원래 값, 분석한 영상의 URL, 리포트 내용은 체험 서버에 저장되지 않습니다. 체험 서버는
+    분석 이외의 목적(광고, 프로파일링 등)에 이 정보를 쓰지 않으며 제3자에게 판매하거나 제공하지 않습니다.
+    요청은 Cloudflare 네트워크를 거치며, Cloudflare의 처리 방식은
+    <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 개인정보처리방침</a>을
+    참고하세요. &ldquo;영상에 질문하기&rdquo;와 채널 자동 분석은 무료 체험에 포함되지 않으며, 항상 사용자 본인의
+    API 키로만 동작합니다.
+  </p>
+  <p>
+    API 키를 등록하면 그 뒤의 분석은 모두 위 2번처럼 Google로 직접 전송되고, 체험 서버로는 아무것도 보내지
+    않습니다.
   </p>
 
   <h2>3. YouTube 페이지에서의 동작</h2>
@@ -172,6 +221,7 @@
     <li>분석 히스토리, 구독 채널, 사용량 로그는 팝업/설정 페이지에서 언제든 개별 또는 전체 삭제할 수 있습니다.</li>
     <li>확장프로그램을 제거하거나 브라우저 프로필 데이터를 삭제하면 로컬에 저장된 모든 정보가 함께 삭제됩니다.</li>
     <li>API 키는 <code>chrome.storage.sync</code>에 저장되므로, Chrome 동기화를 사용 중이라면 Google 계정 설정에서 동기화 데이터를 별도로 삭제할 수 있습니다.</li>
+    <li>체험 서버에 남는 설치 ID 해시와 사용 횟수는 체험 횟수 제한을 지키기 위해 보관하며, 원래 설치 ID로 되돌릴 수 없어 특정 사용자를 알아볼 수 없습니다. IP 주소 해시는 다음 날 삭제됩니다.</li>
   </ul>
 
   <h2>6. 아동 개인정보</h2>

@@ -688,5 +688,50 @@
   },
   "popupBudgetReached": {
     "message": "Presupuesto del mes alcanzado: $1 / $2"
+  },
+  "trialNoticeRunning": {
+    "message": "Analizando con la prueba gratuita, sin clave de API. Después de este análisis te quedarán $1 pruebas gratuitas."
+  },
+  "trialNoticeDone": {
+    "message": "Este informe se hizo con la prueba gratuita (te quedan $1). Añade tu propia clave de API de Gemini para seguir usando View Digest gratis y sin límite de análisis."
+  },
+  "trialNoticeLast": {
+    "message": "Esa fue tu última prueba gratuita. Añade tu propia clave de API de Gemini (gratis, en un minuto) para continuar."
+  },
+  "trialGetKeyButton": {
+    "message": "Añadir mi clave de API"
+  },
+  "trialExhausted": {
+    "message": "Has usado todas tus pruebas gratuitas. Añade tu propia clave de API de Gemini (gratis, en un minuto) para seguir analizando."
+  },
+  "trialIpLimit": {
+    "message": "Hoy se han usado demasiadas pruebas gratuitas en esta red. Vuelve a intentarlo mañana o añade tu propia clave de API de Gemini."
+  },
+  "trialUnavailable": {
+    "message": "La prueba gratuita no está disponible ahora (se agotó la capacidad de hoy o está en mantenimiento). Inténtalo más tarde o añade tu propia clave de API de Gemini."
+  },
+  "trialConnectFailed": {
+    "message": "No se pudo conectar con el servidor de prueba gratuita. Revisa tu conexión o añade tu propia clave de API de Gemini."
+  },
+  "trialVideoTooLong": {
+    "message": "La prueba gratuita solo admite vídeos de hasta $1 minutos. Añade tu propia clave de API de Gemini para analizar vídeos más largos."
+  },
+  "qaNeedsKey": {
+    "message": "Las preguntas no forman parte de la prueba gratuita. Añade tu propia clave de API de Gemini para usarlas."
+  },
+  "popupTrialRemaining": {
+    "message": "Te quedan $1 análisis gratuitos, sin clave de API."
+  },
+  "popupTrialUsedUp": {
+    "message": "Has usado todas tus pruebas gratuitas. Añade una clave de API de Gemini (gratis) para continuar."
+  },
+  "welcomeTrialHeading": {
+    "message": "Pruébalo ya, sin clave"
+  },
+  "welcomeTrialDesc": {
+    "message": "Puedes analizar gratis $1 vídeos que elijas sin clave de API. Abre un vídeo de YouTube y pulsa el botón ⚡ Analizar vídeo."
+  },
+  "welcomeTrialNext": {
+    "message": "Si te gusta, añade tu propia clave con los pasos de abajo. Con tu propia clave puedes seguir usándolo gratis y sin límite de análisis."
   }
 }

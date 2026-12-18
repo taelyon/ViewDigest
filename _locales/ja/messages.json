@@ -688,5 +688,50 @@
   },
   "popupBudgetReached": {
     "message": "今月の予算に達しました:$1 / $2"
+  },
+  "trialNoticeRunning": {
+    "message": "APIキーなしの無料体験で分析しています。この分析のあと、無料体験は残り$1回です。"
+  },
+  "trialNoticeDone": {
+    "message": "無料体験で作成したレポートです(残り$1回)。自分のGemini APIキーを登録すると、回数制限なしで引き続き無料で使えます。"
+  },
+  "trialNoticeLast": {
+    "message": "最後の無料体験でした。自分のGemini APIキーを登録すると(無料・1分)引き続き使えます。"
+  },
+  "trialGetKeyButton": {
+    "message": "APIキーを登録する"
+  },
+  "trialExhausted": {
+    "message": "無料体験をすべて使いました。自分のGemini APIキーを登録すると(無料・1分)分析を続けられます。"
+  },
+  "trialIpLimit": {
+    "message": "今日はこのネットワークで無料体験が多く使われました。明日もう一度試すか、自分のGemini APIキーを登録してください。"
+  },
+  "trialUnavailable": {
+    "message": "現在、無料体験は利用できません(本日の体験枠の上限またはメンテナンス中)。しばらくしてから再試行するか、自分のGemini APIキーを登録してください。"
+  },
+  "trialConnectFailed": {
+    "message": "無料体験サーバーに接続できませんでした。接続を確認するか、自分のGemini APIキーを登録してください。"
+  },
+  "trialVideoTooLong": {
+    "message": "無料体験で分析できるのは$1分以下の動画だけです。長い動画は自分のGemini APIキーを登録すると分析できます。"
+  },
+  "qaNeedsKey": {
+    "message": "質問機能は無料体験に含まれていません。自分のGemini APIキーを登録すると使えます。"
+  },
+  "popupTrialRemaining": {
+    "message": "APIキーなしで無料体験が残り$1回あります。"
+  },
+  "popupTrialUsedUp": {
+    "message": "無料体験をすべて使いました。続けるにはGemini APIキー(無料)を登録してください。"
+  },
+  "welcomeTrialHeading": {
+    "message": "キーなしですぐ試す"
+  },
+  "welcomeTrialDesc": {
+    "message": "APIキーがなくても、好きな動画を$1本まで無料で分析できます。YouTubeの動画ページで ⚡ 動画を分析 ボタンを押してください。"
+  },
+  "welcomeTrialNext": {
+    "message": "気に入ったら、下の手順で自分のキーを登録してください。自分のキーなら回数制限なしで引き続き無料で使えます。"
   }
 }

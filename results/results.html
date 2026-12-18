@@ -32,6 +32,11 @@
         <div id="error-actions" class="error-actions hidden"></div>
       </div>
 
+      <div id="trial-notice" class="saved-notice sample-notice hidden">
+        <span id="trial-notice-text"></span>
+        <button id="trial-guide-btn" class="primary-btn" type="button" data-i18n="trialGetKeyButton">내 API 키 등록하기</button>
+      </div>
+
       <div id="sample-notice" class="saved-notice sample-notice hidden">
         <span data-i18n="resultsSampleNotice">예시 리포트입니다. 내가 고른 영상으로 이런 리포트를 받으려면 Gemini API 키를 등록하세요.</span>
         <button id="sample-guide-btn" class="primary-btn" type="button" data-i18n="resultsOpenGuide">시작 가이드 열기</button>
@@ -68,6 +73,10 @@
             <button id="qa-submit" class="primary-btn" type="submit" data-i18n="qaSubmit">질문하기</button>
           </div>
           <p id="qa-error" class="qa-error hidden" role="alert"></p>
+          <p id="qa-needs-key" class="qa-needs-key hidden">
+            <span data-i18n="qaNeedsKey">질문하기는 내 Gemini API 키를 등록하면 쓸 수 있어요.</span>
+            <button id="qa-guide-btn" class="secondary-btn" type="button" data-i18n="trialGetKeyButton">내 API 키 등록하기</button>
+          </p>
         </form>
       </section>
     </main>
