@@ -187,8 +187,17 @@ test("무료 키는 예상 비용 상한으로 체험을 닫지 않는다", asyn
   assert.equal((await (await call(statusRequest())).json()).enabled, true);
 });
 
-test("긴 영상은 VIDEO_TOO_LONG (확장프로그램이 짧다고 해도 페이지 길이를 본다)", async () => {
-  const { call } = setup({ env: { MAX_VIDEO_MINUTES: "5" } });
+test("긴 영상은 VIDEO_TOO_LONG (확장프로그램이 알려 준 길이)", async () => {
+  const { call, calls } = setup({ env: { MAX_VIDEO_MINUTES: "5" } });
+  const res = await call(analyzeRequest({ durationSeconds: 600 }));
+  assert.equal(res.status, 413);
+  assert.deepEqual(await res.json(), { error: { code: "VIDEO_TOO_LONG", maxMinutes: 5 } });
+  // 시청 페이지 길이 확인은 기본으로 꺼져 있다(무료 플랜 CPU 한도).
+  assert.equal(calls.some((c) => c.url.startsWith("https://www.youtube.com/")), false);
+});
+
+test("CHECK_VIDEO_LENGTH=true면 확장프로그램이 짧다고 해도 페이지 길이를 본다", async () => {
+  const { call } = setup({ env: { MAX_VIDEO_MINUTES: "5", CHECK_VIDEO_LENGTH: "true" } });
   const res = await call(analyzeRequest({ durationSeconds: 60 }));
   assert.equal(res.status, 413);
   assert.deepEqual(await res.json(), { error: { code: "VIDEO_TOO_LONG", maxMinutes: 5 } });
@@ -331,6 +340,26 @@ test("글자 없이 끝난 응답은 횟수를 되돌린다", async () => {
   await (await call(analyzeRequest())).text();
   await drain();
   assert.equal((await (await call(statusRequest())).json()).remaining, 3);
+});
+
+test("예상하지 못한 오류도 CORS 헤더가 붙은 500으로 돌려준다", async () => {
+  const fullEnv = { GEMINI_API_KEY: "test-key", HASH_SALT: "salt" };
+  const broken = {
+    limiter: () => {
+      throw new Error("binding missing");
+    },
+    waitUntil: () => {},
+  };
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    const res = await handleRequest(analyzeRequest(), fullEnv, broken);
+    assert.equal(res.status, 500);
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+    assert.deepEqual(await res.json(), { error: { code: "SERVER_ERROR" } });
+  } finally {
+    console.error = originalError;
+  }
 });
 
 test("체험이 꺼져 있으면 status는 enabled=false", async () => {

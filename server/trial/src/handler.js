@@ -196,9 +196,20 @@ async function fetchVideoSeconds(videoUrl, fetchImpl) {
  * @param {typeof fetch} [deps.fetch]
  */
 export async function handleRequest(request, env, deps) {
+  const origin = allowedOrigin(request, env);
+  try {
+    return await route(request, env, deps, origin);
+  } catch (error) {
+    // 예상하지 못한 오류도 CORS 헤더를 붙여 돌려준다. 헤더가 없으면 브라우저는 응답을 버리고
+    // "연결 실패"로만 보여 줘서 원인을 알 수 없다. 내용은 Cloudflare 로그(Workers Logs)에 남긴다.
+    console.error("trial request failed", error?.stack ?? error);
+    return fail("SERVER_ERROR", 500, origin);
+  }
+}
+
+async function route(request, env, deps, origin) {
   const fetchImpl = deps.fetch ?? fetch;
   const url = new URL(request.url);
-  const origin = allowedOrigin(request, env);
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: origin ? 204 : 403, headers: corsHeaders(origin) });
@@ -241,8 +252,9 @@ async function analyze(request, env, deps, origin, fetchImpl) {
   const model = env.TRIAL_MODEL || DEFAULT_MODEL;
   const maxMinutes = Number(env.MAX_VIDEO_MINUTES) > 0 ? Number(env.MAX_VIDEO_MINUTES) : DEFAULT_MAX_VIDEO_MINUTES;
   const clientSeconds = Number(body?.durationSeconds) > 0 ? Number(body.durationSeconds) : null;
-  // 확장프로그램이 알려 준 길이는 믿을 수만은 없으므로 시청 페이지에서도 확인한다(못 읽으면 넘어간다).
-  const pageSeconds = String(env.CHECK_VIDEO_LENGTH ?? "true") === "false" ? null : await fetchVideoSeconds(videoUrl, fetchImpl);
+  // 길이는 확장프로그램이 알려 준 값을 쓴다. CHECK_VIDEO_LENGTH가 "true"면 시청 페이지(약 1MB)도 받아 확인한다.
+  // 무료 플랜의 요청당 CPU 한도(10ms)를 넘길 수 있어 기본은 끈다(못 읽으면 넘어간다).
+  const pageSeconds = String(env.CHECK_VIDEO_LENGTH ?? "false") !== "true" ? null : await fetchVideoSeconds(videoUrl, fetchImpl);
   const seconds = Math.max(clientSeconds ?? 0, pageSeconds ?? 0) || null;
   if (seconds && seconds > maxMinutes * 60) return fail("VIDEO_TOO_LONG", 413, origin, { maxMinutes });
 
