@@ -341,7 +341,14 @@ async function analyze(request, env, deps, origin, fetchImpl) {
         const daily = quotaHit && isDailyQuota(details);
         if (daily) await limiter.closeDay();
         // 원인은 Cloudflare 로그(Workers Logs)에서 볼 수 있게 남긴다(사용자 정보는 넣지 않는다).
-        console.warn("gemini error", upstream.status, message);
+        // 429면 어떤 한도(quotaId)에 걸렸는지 details에 있다. 영상 길이는 토큰 한도 판단에 쓴다.
+        console.warn("gemini error", {
+          status: upstream.status,
+          message,
+          model,
+          videoSeconds: seconds,
+          details: details?.error?.details ?? null,
+        });
         // 개발자 키의 한도 초과는 사용자가 어쩔 수 없는 일이므로 체험 한도 소진(DAILY)이나
         // 잠시 붐빔(BUSY, 분당 요청·토큰 한도)으로 알린다.
         await sendError(
