@@ -2,6 +2,9 @@
   "htmlLang": {
     "message": "ja"
   },
+  "extName": {
+    "message": "View Digest – YouTube AI要約&チャプターノート"
+  },
   "extDescription": {
     "message": "YouTube動画をAIで要約:Geminiで目次とチャプター別の要点、3行要約、動画への質問、シーンへのジャンプ(自分のAPIキーを使用)"
   },

@@ -2,6 +2,9 @@
   "htmlLang": {
     "message": "es"
   },
+  "extName": {
+    "message": "View Digest – Resumen de YouTube con IA y notas por capítulos"
+  },
   "extDescription": {
     "message": "Resumen de vídeos de YouTube con IA (Gemini): notas por capítulos, resumen en 3 líneas, preguntas sobre el vídeo y marcas de tiempo"
   },

@@ -2,6 +2,9 @@
   "htmlLang": {
     "message": "ko"
   },
+  "extName": {
+    "message": "View Digest – 유튜브 AI 요약 & 챕터 노트"
+  },
   "extDescription": {
     "message": "유튜브 영상 AI 요약: Gemini로 목차·챕터별 핵심 정리, 3줄 요약, 영상에 질문하기, 장면 바로가기까지 (본인 API 키 사용)"
   },

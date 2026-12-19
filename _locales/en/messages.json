@@ -2,6 +2,9 @@
   "htmlLang": {
     "message": "en"
   },
+  "extName": {
+    "message": "View Digest – AI YouTube Summary & Chapter Notes"
+  },
   "extDescription": {
     "message": "AI YouTube video summary with Gemini: chapter notes, 3-line summaries, Q&A about the video and timestamps. Uses your own API key."
   },
