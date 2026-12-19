@@ -579,7 +579,8 @@ function trialError(error, httpStatus) {
     case "TRIAL_IP_LIMIT":
       return new GeminiApiError(t("trialIpLimit"), ERROR_CODES.TRIAL_IP_LIMIT, error);
     case "TRIAL_UNAVAILABLE": {
-      const key = error.reason === "BUSY" ? "trialBusy" : error.reason === "DAILY" ? "trialDailyUsedUp" : "trialUnavailable";
+      const key =
+        { BUSY: "trialBusy", DAILY: "trialDailyUsedUp", OVERLOADED: "trialOverloaded" }[error.reason] ?? "trialUnavailable";
       return new GeminiApiError(t(key), ERROR_CODES.TRIAL_UNAVAILABLE, error);
     }
     case "SERVER_ERROR":

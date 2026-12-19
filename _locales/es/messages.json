@@ -719,6 +719,9 @@
   "trialServerError": {
     "message": "Se produjo un error en el servidor de prueba gratuita. Inténtalo más tarde o añade tu propia clave de API de Gemini."
   },
+  "trialOverloaded": {
+    "message": "Gemini está saturado en este momento (temporal). Inténtalo de nuevo en unos minutos. No se usó ninguna de tus pruebas gratuitas."
+  },
   "trialRegion": {
     "message": "La prueba gratuita no está disponible en tu región. Añade tu propia clave de API de Gemini (gratis, en un minuto) para empezar a analizar."
   },

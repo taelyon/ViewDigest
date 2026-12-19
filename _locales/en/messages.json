@@ -719,6 +719,9 @@
   "trialServerError": {
     "message": "Something went wrong on the free trial server. Try again later, or add your own Gemini API key."
   },
+  "trialOverloaded": {
+    "message": "Gemini is overloaded right now (temporary). Please try again in a few minutes. Your remaining free trials weren't used."
+  },
   "trialRegion": {
     "message": "The free trial isn't available in your region. Add your own Gemini API key (free, takes a minute) to start analyzing."
   },

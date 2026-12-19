@@ -31,6 +31,9 @@ const VIDEO_PAGE_TIMEOUT_MS = 4_000;
 // 다시 시도하지 않고 "지금은 체험을 쓸 수 없음"으로 끝낸다.
 const DEFAULT_RETRY_MS = 10_000;
 const MAX_RETRY_MS = 45_000;
+// Gemini가 일시적으로 과부하(500/503/504, "high demand")일 때 다시 시도하기 전 기다리는 시간들.
+const DEFAULT_OVERLOAD_RETRY_MS = [3_000, 8_000];
+const OVERLOAD_STATUSES = [500, 503, 504];
 
 // Gemini API 무료 등급을 제공할 수 없는 지역: EEA(EU 27개국 + 아이슬란드·리히텐슈타인·노르웨이), 영국, 스위스.
 // Cloudflare가 붙여 주는 CF-IPCountry(ISO 국가 코드)로 판단한다.
@@ -164,6 +167,11 @@ function retryDelayMs(details) {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function overloadRetryDelays(env) {
+  if (env.OVERLOAD_RETRY_MS === undefined) return DEFAULT_OVERLOAD_RETRY_MS;
+  return String(env.OVERLOAD_RETRY_MS).split(",").map(Number).filter((ms) => Number.isFinite(ms) && ms >= 0);
+}
 
 // ---------------------------------------------------------------------
 // 영상 길이 확인 (긴 영상은 체험에서 받지 않는다)
@@ -333,6 +341,13 @@ async function analyze(request, env, deps, origin, fetchImpl) {
           details = null;
         }
       }
+      // Gemini가 잠시 과부하면 조금씩 더 기다리며 다시 시도한다(heartbeat가 연결을 유지한다).
+      for (const wait of overloadRetryDelays(env)) {
+        if (!OVERLOAD_STATUSES.includes(upstream.status)) break;
+        await upstream.body?.cancel().catch(() => {});
+        await sleep(wait);
+        upstream = await callGemini();
+      }
 
       if (!upstream.ok) {
         stopHeartbeat();
@@ -353,10 +368,13 @@ async function analyze(request, env, deps, origin, fetchImpl) {
         });
         // 개발자 키의 한도 초과는 사용자가 어쩔 수 없는 일이므로 체험 한도 소진(DAILY)이나
         // 잠시 붐빔(BUSY, 분당 요청·토큰 한도)으로 알린다.
+        const overloaded = OVERLOAD_STATUSES.includes(upstream.status);
         await sendError(
           quotaHit
             ? { code: "TRIAL_UNAVAILABLE", reason: daily ? "DAILY" : "BUSY" }
-            : { code: "UPSTREAM", status: upstream.status, message },
+            : overloaded
+              ? { code: "TRIAL_UNAVAILABLE", reason: "OVERLOADED" }
+              : { code: "UPSTREAM", status: upstream.status, message },
         );
         await settle({ refund: true });
         return;
