@@ -382,6 +382,7 @@ ViewDigest/
 │   └── trial/                 # 무료 체험 서버 (Cloudflare Workers, 패키지에 포함되지 않음)
 ├── scripts/
 │   └── package.sh             # 스토어 업로드용 zip 생성 (dist/viewdigest-<버전>.zip)
+├── store-assets/              # 스토어 스크린샷·프로모션 타일 (라이트 모드, scripts/store-assets.mjs로 생성)
 ├── docs/
 │   ├── privacy-policy.html    # 개인정보처리방침 (GitHub Pages로 공개)
 │   ├── r.html                 # 공유 링크로 여는 리포트 페이지 (리포트는 # 뒤에만, 서버로 안 감)
