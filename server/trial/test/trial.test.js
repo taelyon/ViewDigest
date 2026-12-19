@@ -100,6 +100,15 @@ test("ALLOWED_EXTENSION_IDS가 있으면 그 확장프로그램만 받는다", a
   assert.equal((await call(statusRequest())).status, 403);
 });
 
+test("ALLOWED_EXTENSION_IDS에 든 확장프로그램은 받는다(여러 개, 공백 허용)", async () => {
+  const { call } = setup({
+    env: { ALLOWED_EXTENSION_IDS: "pppppppppppppppppppppppppppppppp, abcdefghijklmnopabcdefghijklmnop" },
+  });
+  const res = await call(statusRequest());
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+});
+
 test("분석하면 Gemini 스트림을 전달하고 남은 횟수가 줄어든다", async () => {
   const { call, calls, drain, storage } = setup();
   const before = await (await call(statusRequest())).json();

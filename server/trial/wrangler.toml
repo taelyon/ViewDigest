@@ -37,7 +37,8 @@ CHECK_VIDEO_LENGTH = "false"
 # Gemini 요청에 Google 검색 그라운딩을 붙일지. 무료 등급 키는 검색 할당량이 없어 429로 거절되므로 "false".
 TRIAL_GOOGLE_SEARCH = "false"
 # 스토어에서 받은 확장프로그램 ID(쉼표로 여러 개: Chrome, Edge, 웨일). 비워 두면 모든 확장프로그램 허용.
-ALLOWED_EXTENSION_IDS = ""
+# pfkdgapkkojndepdniffopnpeipdnknl = Chrome 웹 스토어. 압축 해제로 설치한 개발 버전은 ID가 달라 체험이 막힌다.
+ALLOWED_EXTENSION_IDS = "pfkdgapkkojndepdniffopnpeipdnknl"
 # "false"로 바꾸면 체험을 끈다(확장프로그램은 체험 버튼을 숨기고 API 키 등록을 안내한다).
 TRIAL_ENABLED = "true"
 
