@@ -267,7 +267,8 @@ async function analyze(request, env, deps, origin, fetchImpl) {
     estimatedCost: estimateCost(model, seconds ?? ASSUMED_VIDEO_SECONDS, length),
   });
   if (!reserved.ok) {
-    return fail(reserved.code, reserved.code === "TRIAL_UNAVAILABLE" ? 503 : 429, origin);
+    if (reserved.code === "TRIAL_UNAVAILABLE") return fail("TRIAL_UNAVAILABLE", 503, origin, { reason: "DAILY" });
+    return fail(reserved.code, 429, origin);
   }
 
   const geminiBody = {
@@ -337,9 +338,17 @@ async function analyze(request, env, deps, origin, fetchImpl) {
         const message = details?.error?.message ?? `HTTP ${upstream.status}`;
         const quotaHit = upstream.status === 429 || details?.error?.status === "RESOURCE_EXHAUSTED";
         // 하루 한도가 끝났으면 오늘(태평양 시간) 남은 체험을 모두 멈춘다. 다음 사람도 바로 안내받는다.
-        if (quotaHit && isDailyQuota(details)) await limiter.closeDay();
-        // 개발자 키의 한도 초과는 사용자가 어쩔 수 없는 일이므로 "체험 서버가 바쁨"으로 알린다.
-        await sendError(quotaHit ? { code: "TRIAL_UNAVAILABLE" } : { code: "UPSTREAM", status: upstream.status, message });
+        const daily = quotaHit && isDailyQuota(details);
+        if (daily) await limiter.closeDay();
+        // 원인은 Cloudflare 로그(Workers Logs)에서 볼 수 있게 남긴다(사용자 정보는 넣지 않는다).
+        console.warn("gemini error", upstream.status, message);
+        // 개발자 키의 한도 초과는 사용자가 어쩔 수 없는 일이므로 체험 한도 소진(DAILY)이나
+        // 잠시 붐빔(BUSY, 분당 요청·토큰 한도)으로 알린다.
+        await sendError(
+          quotaHit
+            ? { code: "TRIAL_UNAVAILABLE", reason: daily ? "DAILY" : "BUSY" }
+            : { code: "UPSTREAM", status: upstream.status, message },
+        );
         await settle({ refund: true });
         return;
       }
@@ -389,6 +398,7 @@ async function analyze(request, env, deps, origin, fetchImpl) {
         await settle({ actualCost: usage ? costOf(model, inputTokens, outputTokens) : null });
       }
     } catch (error) {
+      console.error("trial stream failed", error?.stack ?? error);
       await sendError({ code: "UPSTREAM", status: 0, message: String(error?.message ?? error) });
       await settle(gotText ? {} : { refund: true });
     } finally {

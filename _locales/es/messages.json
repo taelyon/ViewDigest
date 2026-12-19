@@ -710,6 +710,15 @@
   "trialUnavailable": {
     "message": "La prueba gratuita no está disponible ahora (se agotó la capacidad de hoy o está en mantenimiento). Inténtalo más tarde o añade tu propia clave de API de Gemini."
   },
+  "trialBusy": {
+    "message": "El servidor de prueba gratuita está ocupado ahora (límite por minuto). Inténtalo de nuevo en un minuto. Si el video es largo, prueba uno más corto o añade tu propia clave de API de Gemini."
+  },
+  "trialDailyUsedUp": {
+    "message": "Las pruebas gratuitas de hoy se han agotado. Se reinician a medianoche (hora del Pacífico): inténtalo entonces o añade tu propia clave de API de Gemini."
+  },
+  "trialServerError": {
+    "message": "Se produjo un error en el servidor de prueba gratuita. Inténtalo más tarde o añade tu propia clave de API de Gemini."
+  },
   "trialRegion": {
     "message": "La prueba gratuita no está disponible en tu región. Añade tu propia clave de API de Gemini (gratis, en un minuto) para empezar a analizar."
   },

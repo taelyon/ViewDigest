@@ -578,9 +578,12 @@ function trialError(error, httpStatus) {
       return new GeminiApiError(t("trialExhausted"), ERROR_CODES.TRIAL_EXHAUSTED, error);
     case "TRIAL_IP_LIMIT":
       return new GeminiApiError(t("trialIpLimit"), ERROR_CODES.TRIAL_IP_LIMIT, error);
-    case "TRIAL_UNAVAILABLE":
+    case "TRIAL_UNAVAILABLE": {
+      const key = error.reason === "BUSY" ? "trialBusy" : error.reason === "DAILY" ? "trialDailyUsedUp" : "trialUnavailable";
+      return new GeminiApiError(t(key), ERROR_CODES.TRIAL_UNAVAILABLE, error);
+    }
     case "SERVER_ERROR":
-      return new GeminiApiError(t("trialUnavailable"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
+      return new GeminiApiError(t("trialServerError"), ERROR_CODES.TRIAL_UNAVAILABLE, error);
     case "TRIAL_REGION":
       return new GeminiApiError(t("trialRegion"), ERROR_CODES.TRIAL_REGION, error);
     case "VIDEO_TOO_LONG":
