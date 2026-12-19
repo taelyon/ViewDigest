@@ -282,7 +282,9 @@ async function analyze(request, env, deps, origin, fetchImpl) {
         ],
       },
     ],
-    tools: [{ googleSearch: {} }],
+    // Google 검색 그라운딩은 무료 등급 키에서 할당량이 따로 없어 429(quota)로 거절되므로 기본은 끈다.
+    // 결제를 켠 키라면 TRIAL_GOOGLE_SEARCH = "true"로 켤 수 있다.
+    ...(String(env.TRIAL_GOOGLE_SEARCH ?? "false") === "true" ? { tools: [{ googleSearch: {} }] } : {}),
     generationConfig: { thinkingConfig: { thinkingBudget: 8192 } },
   };
 
