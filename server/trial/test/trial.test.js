@@ -284,6 +284,36 @@ test("다시 시도해도 분당 한도면 TRIAL_UNAVAILABLE, 하루는 닫지 �
   assert.deepEqual(await (await call(statusRequest())).json(), { enabled: true, limit: 3, remaining: 3 });
 });
 
+function overloaded503() {
+  return new Response(JSON.stringify({ error: { code: 503, status: "UNAVAILABLE", message: "This model is currently experiencing high demand." } }), { status: 503 });
+}
+
+test("Gemini 과부하(503)면 기다렸다가 다시 시도한다", async () => {
+  let calls = 0;
+  const { call, drain } = setup({
+    env: { OVERLOAD_RETRY_MS: "1,1" },
+    gemini: async () => (++calls < 3 ? overloaded503() : new Response(sse([TEXT_CHUNK, USAGE_CHUNK]), { status: 200 })),
+  });
+  const text = await (await call(analyzeRequest())).text();
+  await drain();
+  assert.equal(calls, 3);
+  assert.match(text, /# 제목/);
+  assert.equal((await (await call(statusRequest())).json()).remaining, 2);
+});
+
+test("계속 과부하면 TRIAL_UNAVAILABLE(OVERLOADED)이고 횟수는 되돌린다", async () => {
+  let calls = 0;
+  const { call, drain } = setup({
+    env: { OVERLOAD_RETRY_MS: "1,1" },
+    gemini: async () => (calls++, overloaded503()),
+  });
+  const text = await (await call(analyzeRequest())).text();
+  await drain();
+  assert.equal(calls, 3);
+  assert.match(text, /"code":"TRIAL_UNAVAILABLE","reason":"OVERLOADED"/);
+  assert.equal((await (await call(statusRequest())).json()).remaining, 3);
+});
+
 test("무료 키로는 EEA·영국·스위스에 체험을 주지 않는다", async () => {
   const { call } = setup();
   const status = await (await call(new Request(`https://trial.example/v1/trial/status?installId=${INSTALL}`, {

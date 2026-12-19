@@ -719,6 +719,9 @@
   "trialServerError": {
     "message": "무료 체험 서버에 오류가 생겼어요. 잠시 뒤 다시 시도하거나 내 Gemini API 키를 등록해 주세요."
   },
+  "trialOverloaded": {
+    "message": "지금 Gemini 서버에 사용자가 몰려 응답하지 못하고 있어요(일시적). 몇 분 뒤 다시 시도해 주세요. 남은 체험 횟수는 줄지 않았어요."
+  },
   "trialRegion": {
     "message": "이 지역에서는 무료 체험을 제공하지 않아요. 내 Gemini API 키를 등록하면(무료, 1분) 바로 분석할 수 있어요."
   },
