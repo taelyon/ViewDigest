@@ -6,9 +6,16 @@
 
 ## 이름
 
-```
-View Digest
-```
+패키지의 `extName`(`_locales/*/messages.json`)에서 언어별로 읽어 옵니다(v1.4.0부터). 브랜드 뒤에 검색어를 붙여
+"유튜브 요약", "YouTube summary"로 찾는 사람에게 걸리게 했습니다. 툴바 등 짧게 보이는 곳은 `short_name`인
+`View Digest`를 씁니다. 최대 75자.
+
+| 언어 | 이름 |
+|---|---|
+| ko | `View Digest – 유튜브 AI 요약 & 챕터 노트` |
+| en | `View Digest – AI YouTube Summary & Chapter Notes` |
+| ja | `View Digest – YouTube AI要約&チャプターノート` |
+| es | `View Digest – Resumen de YouTube con IA y notas por capítulos` |
 
 ## 간단한 설명 (132자 제한)
 
@@ -22,8 +29,19 @@ View Digest
 ## 자세한 설명
 
 ```
-유튜브 영상 요약 AI, View Digest. YouTube 영상을 Google Gemini로 분석해, 영상을 보지 않고도 내용을
-파악할 수 있는 목차·챕터별 요약 리포트를 만들어 줍니다. 강의, 인터뷰, 뉴스, 리뷰 영상 정리에 좋습니다.
+긴 강의·팟캐스트·인터뷰를 챕터 노트로 바꿔, 안 보고도 핵심을 파악하세요.
+View Digest는 YouTube 영상을 Google Gemini로 분석해 목차·챕터별 요약 리포트를 만드는 유튜브 AI 요약 도구입니다.
+
+🔒 내 API 키는 내 브라우저에만 저장되고, 분석 요청은 브라우저에서 Google로 직접 갑니다. 개발자는 API 키도
+분석 내용도 받지 않습니다. (키 없이 쓰는 무료 체험만 개발자의 체험 서버를 거치며, 영상 주소와 리포트는
+저장하지 않습니다.)
+
+■ 단순 요약과 다른 점
+- 📺 채널 자동 다이제스트: 관심 채널을 등록하면 새 영상이 올라올 때마다 자동으로 분석해 알림과 툴바
+  아이콘 숫자로 알려 줍니다. 매번 영상을 찾아 들어갈 필요가 없습니다. (내 API 키 필요)
+- 📝 Obsidian·Notion으로 내보내기: Notion에 서식 그대로 붙는 복사, Obsidian 노트·Markdown 다운로드, PDF 저장
+- 💰 비용 추정과 예산 제한: 분석 전에 예상 비용을 보여 주고, 하루 분석 횟수 제한(기본 20회)과 월 예산
+  한도를 걸 수 있습니다. 오늘·이번 달 사용량은 팝업에서 확인합니다.
 
 ■ 사용 방법
 1. 설치하면 바로 쓸 수 있습니다. API 키 없이도 내가 고른 영상 3개를 무료로 분석해 볼 수 있습니다.
@@ -37,23 +55,15 @@ View Digest
 - 분량 선택: 3줄 요약 / 보통 / 상세
 - 소제목 옆 ▶ 시각을 누르면 영상의 그 장면으로 바로 이동
 - 💬 영상에 질문하기: 리포트를 바탕으로 궁금한 점에 답하고, 필요하면 영상 전체에서 찾아 답합니다
-- 복사(Notion 붙여넣기), Markdown·Obsidian용 다운로드, PDF 저장·인쇄
 - 리포트 언어: 한국어·영어·일본어·스페인어 (영상 언어와 관계없음)
 - 이미 분석한 영상은 버튼이 "📄 요약 보기"로 바뀌어 같은 영상에 비용을 두 번 쓰지 않습니다
 
-■ 비용 관리
-- 분석 전에 예상 비용을 보여 주고, 분석마다 실제 사용 토큰 기준으로 비용을 기록합니다.
-- 하루 분석 횟수 제한(기본 20회)과 월 예산 한도를 정할 수 있습니다.
-- 오늘/이번 달 사용량과 예상 비용을 팝업에서 확인할 수 있습니다.
-
-■ 채널 구독 (선택)
-관심 채널을 등록하면 공개 RSS 피드로 새 영상을 주기적으로 확인해 자동으로 분석합니다.
-분석이 끝나면 알림과 툴바 아이콘의 숫자로 알려 줍니다. 아이콘을 툴바에 고정해 두세요.
-
-■ 개인정보
-내 API 키로 쓰면 분석 요청은 브라우저에서 Google로 직접 전송되며, 개발자는 API 키도 분석 내용도 수집하지
-않습니다. 키 없이 쓰는 무료 체험만 개발자의 체험 서버를 거치며, 서버는 영상 주소와 리포트를 저장하지 않고
-체험 횟수만 익명으로 셉니다. 히스토리는 브라우저 안에만 저장됩니다.
+■ 개인정보 표시에 대해
+스토어의 개인정보 항목은 다음을 뜻합니다. 어느 것도 판매하거나 광고에 쓰지 않습니다.
+- 인증 정보: 내가 넣은 Gemini API 키. 내 브라우저에만 저장되고 개발자에게 보내지 않습니다.
+- 웹 기록: 분석하려고 고른 영상의 주소. Gemini로 보내 분석하며, 분석 기록은 내 브라우저에만 남습니다.
+- 웹사이트 콘텐츠: "영상에 질문하기"에서 내 질문과 그 영상의 리포트를 Gemini로 보냅니다.
+- 위치: 무료 체험을 쓸 때만, 남용을 막으려고 IP 주소를 해시로 바꿔 하루 동안 셉니다.
 
 ■ 주의사항
 - 내 키로 분석하면 API 비용은 사용자 본인의 Google 계정으로 청구됩니다. 표시되는 금액은 추정치입니다.
@@ -66,7 +76,7 @@ View Digest
 ## 영어 등록정보 (English listing)
 
 v1.1.0부터 화면이 한국어·영어를 지원합니다. 대시보드의 **스토어 등록정보** 탭 상단 언어 선택에서
-English를 고르고 아래 문구를 넣습니다. 이름은 두 언어 모두 `View Digest`입니다.
+English를 고르고 아래 문구를 넣습니다. 이름은 위 "이름" 표처럼 패키지에서 언어별로 읽어 옵니다.
 
 ### Short description (132자 제한)
 
@@ -80,9 +90,22 @@ AI YouTube video summary with Gemini: chapter notes, 3-line summaries, Q&A about
 ### Detailed description
 
 ```
-View Digest is an AI YouTube summarizer powered by Google Gemini. It turns any YouTube video into a
-structured summary with a table of contents and chapter notes, so you can understand a video without
-watching it. Great for lectures, interviews, news, podcasts and reviews.
+Turn long lectures, podcasts and interviews into chapter notes, and get the key points without watching.
+View Digest is an AI YouTube summarizer powered by Google Gemini that writes a summary report with a table of
+contents and chapter notes.
+
+🔒 Your API key stays in your browser, and analysis requests go directly from your browser to Google. The
+developer never receives your API key or your analyses. (Only the keyless free trial goes through the
+developer's trial server, which doesn't store video URLs or reports.)
+
+■ More than a summary
+- 📺 Automatic channel digests: add channels you follow, and every new upload is analyzed automatically.
+  You're told by a notification and a count on the toolbar icon, so you never have to go looking.
+  (Needs your own API key.)
+- 📝 Export to Obsidian and Notion: copy that pastes cleanly into Notion, Obsidian note and Markdown
+  downloads, PDF
+- 💰 Cost estimates and budget limits: see the estimated cost before you analyze, and set a daily analysis
+  limit (20 by default) and a monthly budget. The popup shows today's and this month's usage.
 
 ■ How to use
 1. It works right after install: analyze 3 videos of your choice for free, no API key needed.
@@ -96,25 +119,17 @@ watching it. Great for lectures, interviews, news, podcasts and reviews.
 - Choose the length: 3-line summary, standard or detailed
 - Click the ▶ time next to a section to jump to that moment in the video
 - 💬 Ask about the video: get answers from the report, or have it search the whole video
-- Copy (pastes cleanly into Notion), download Markdown or an Obsidian note, save as PDF or print
 - Reports in English, Korean, Japanese or Spanish, whatever language the video is in
 - Videos you've already summarized show "📄 View summary", so you never pay twice for the same video
 
-■ Cost control
-- See the estimated cost before you analyze; each analysis records its cost from the tokens actually used.
-- Set a daily analysis limit (20 by default) and a monthly budget.
-- The popup shows today's and this month's usage and estimated cost.
-
-■ Channel subscriptions (optional)
-Add channels you follow, and new uploads are checked periodically through YouTube's public RSS feed and
-analyzed automatically. You're told by a notification and a count on the toolbar icon (pin the icon to
-see it).
-
-■ Privacy
-With your own API key, analysis requests go directly from your browser to Google, and the developer never
-receives your API key or your analyses. Only the keyless free trial goes through the developer's trial
-server, which doesn't store video URLs or reports and only counts trials anonymously. History is stored only
-in your browser.
+■ About the privacy labels
+The privacy items on this store page mean the following. None of it is sold or used for ads.
+- Authentication information: the Gemini API key you enter. It's stored only in your browser and never
+  sent to the developer.
+- Web history: the address of a video you choose to analyze. It's sent to Gemini for analysis, and your
+  history stays only in your browser.
+- Website content: with "Ask about the video", your question and that video's report are sent to Gemini.
+- Location: only for the free trial, your IP address is hashed and counted for one day to prevent abuse.
 
 ■ Notes
 - With your own key, API usage is billed to your own Google account. The amounts shown are estimates.
@@ -293,9 +308,12 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
 
 - **패키지 탭:** `viewdigest-1.4.0.zip` 업로드. **권한 변경 없음**(체험 서버는 CORS로 호출하므로
   호스트 권한을 더하지 않음). 기존 사용자에게 권한 경고가 뜨지 않습니다.
-- **스토어 등록정보 탭:** 한국어·English·日本語·Español의 자세한 설명을 이 문서의 새 블록으로 바꿉니다
-  ("사용 방법" 1~4, "개인정보", "주의사항"이 바뀜). 첫 줄 문구로 "API 키 없이 바로 체험"이 보이게 하면
-  설치 전환에 가장 효과가 큽니다.
+- **스토어 등록정보 탭:** 한국어·English·日本語·Español의 자세한 설명을 이 문서의 새 블록으로 통째로 바꿉니다.
+  - 첫 문장: 대상을 좁힌 한 줄("긴 강의·팟캐스트·인터뷰를 챕터 노트로…").
+  - 그 아래 🔒 한 문단: 키는 브라우저에만, 요청은 Google로 직접(스토어의 개인정보 표시가 무섭게 보이지 않게).
+  - "단순 요약과 다른 점": 채널 자동 다이제스트, Obsidian·Notion 내보내기, 비용 추정·예산 제한을 맨 위로.
+  - "개인정보 표시에 대해": 인증 정보·웹 기록·웹사이트 콘텐츠·위치가 각각 무엇인지.
+  - 이름은 패키지의 `extName`에서 바뀝니다(위 "이름" 표). 대시보드에서 따로 고칠 필요가 없습니다.
 - **개인정보 보호 관행 탭:**
   - 데이터 사용 공시에 **"위치"(IP 주소)**를 추가로 체크하고, 위 "데이터 사용 공시"의 문구를 참고합니다.
   - 인증 3개는 그대로 체크합니다(체험 서버도 판매·무관한 용도·신용 판단에 쓰지 않음).
@@ -392,8 +410,18 @@ v1.3.0은 처음 만들었던 내용(시작 가이드·예시 리포트·한도 
 
 日本語:
 ```
-View Digest は Google Gemini を使った YouTube 動画の AI 要約ツールです。動画を見なくても内容がわかる、
-目次とチャプター別の要約レポートを作ります。講義、インタビュー、ニュース、レビュー動画の整理に便利です。
+長い講義・ポッドキャスト・インタビューをチャプターノートに変えて、見なくても要点をつかめます。
+View Digest は Google Gemini で YouTube 動画を分析し、目次とチャプター別の要約レポートを作る AI 要約ツールです。
+
+🔒 自分の API キーはブラウザにだけ保存され、分析リクエストはブラウザから Google に直接送られます。開発者が
+API キーや分析内容を受け取ることはありません。(キーなしの無料体験だけが開発者の体験サーバーを経由し、
+動画URLやレポートは保存しません。)
+
+■ ただの要約との違い
+- 📺 チャンネルの自動ダイジェスト:チャンネルを登録すると、新しい動画を自動で分析し、通知とツールバー
+  アイコンの数字でお知らせします。(自分の API キーが必要)
+- 📝 Obsidian・Notion へ書き出し:Notion にそのまま貼れるコピー、Obsidian ノート・Markdown のダウンロード、PDF
+- 💰 コストの見積もりと予算の上限:分析前の推定コスト表示、1日の分析回数の上限(既定20回)、月の予算
 
 ■ 使い方
 1. インストールしてすぐ使えます。APIキーがなくても、好きな動画を3本まで無料で分析できます。
@@ -407,22 +435,33 @@ View Digest は Google Gemini を使った YouTube 動画の AI 要約ツール�
 - 分量を選択:3行要約 / 標準 / 詳細
 - セクション横の ▶ 時刻をクリックすると動画のその場面へ移動
 - 💬 動画に質問する:レポートをもとに回答、必要なら動画全体から探して回答
-- コピー(Notion に貼り付け可)、Markdown・Obsidian 用ダウンロード、PDF 保存・印刷
 - レポートの言語:日本語・英語・韓国語・スペイン語(動画の言語に関係なく)
-- 分析前の推定コスト表示、1日の分析回数の上限、月の予算
 
-■ プライバシー
-自分の API キーで使う場合、分析リクエストはブラウザから Google に直接送られ、開発者が API キーや分析内容を
-受け取ることはありません。キーなしの無料体験だけが開発者の体験サーバーを経由し、サーバーは動画URLやレポートを
-保存せず、体験回数だけを匿名で数えます。自分のキーの API 利用料金はご自身の Google アカウントに請求されます
-(表示額は推定)。
+■ プライバシー表示について
+ストアのプライバシー項目は次の意味です。どれも販売や広告には使いません。
+- 認証情報:入力した Gemini API キー。ブラウザにだけ保存し、開発者には送りません。
+- ウェブ履歴:分析する動画のアドレス。分析のため Gemini に送り、履歴はブラウザにだけ残ります。
+- ウェブサイトのコンテンツ:「動画に質問する」で、質問とその動画のレポートを Gemini に送ります。
+- 位置情報:無料体験を使うときだけ、不正利用防止のため IP アドレスをハッシュにして1日だけ数えます。
+自分のキーの API 利用料金はご自身の Google アカウントに請求されます(表示額は推定)。
 ```
 
 Español:
 ```
-View Digest es un resumidor de vídeos de YouTube con IA basado en Google Gemini. Convierte cualquier vídeo
-en un resumen estructurado con índice y notas por capítulos, para entenderlo sin verlo. Ideal para clases,
-entrevistas, noticias, pódcasts y reseñas.
+Convierte clases, pódcasts y entrevistas largas en notas por capítulos y capta lo esencial sin verlos.
+View Digest es un resumidor de vídeos de YouTube con IA basado en Google Gemini que crea un informe con índice
+y notas por capítulos.
+
+🔒 Tu clave de API se guarda solo en tu navegador y las solicitudes van directamente de tu navegador a Google.
+El desarrollador nunca recibe tu clave ni tus análisis. (Solo la prueba gratuita sin clave pasa por el
+servidor de prueba del desarrollador, que no guarda las URL de los vídeos ni los informes.)
+
+■ Más que un resumen
+- 📺 Resúmenes automáticos de canales: añade los canales que sigues y cada vídeo nuevo se analiza solo. Te
+  avisa con una notificación y un número en el icono. (Necesita tu propia clave de API.)
+- 📝 Exportar a Obsidian y Notion: copia que se pega bien en Notion, descargas de notas de Obsidian y Markdown, PDF
+- 💰 Coste estimado y límites de presupuesto: coste estimado antes de analizar, límite diario (20 por defecto)
+  y presupuesto mensual
 
 ■ Cómo usarlo
 1. Funciona nada más instalarlo: analiza gratis 3 vídeos que elijas, sin clave de API.
@@ -436,14 +475,16 @@ entrevistas, noticias, pódcasts y reseñas.
 - Elige la extensión: resumen en 3 líneas, normal o detallado
 - Pulsa el tiempo ▶ junto a una sección para saltar a ese momento del vídeo
 - 💬 Pregunta sobre el vídeo: respuestas a partir del informe o buscando en todo el vídeo
-- Copiar (se pega bien en Notion), descargar Markdown o una nota de Obsidian, guardar en PDF o imprimir
 - Informes en español, inglés, coreano o japonés, sea cual sea el idioma del vídeo
-- Coste estimado antes de analizar, límite diario y presupuesto mensual
 
-■ Privacidad
-Con tu propia clave de API, las solicitudes van directamente de tu navegador a Google y el desarrollador
-nunca recibe tu clave ni tus análisis. Solo la prueba gratuita sin clave pasa por el servidor de prueba del
-desarrollador, que no guarda las URL de los vídeos ni los informes y solo cuenta las pruebas de forma anónima.
+■ Sobre las etiquetas de privacidad
+Los apartados de privacidad de esta tienda significan lo siguiente. Nada se vende ni se usa para anuncios.
+- Información de autenticación: la clave de API de Gemini que introduces. Se guarda solo en tu navegador y
+  nunca se envía al desarrollador.
+- Historial web: la dirección del vídeo que eliges analizar. Se envía a Gemini y tu historial queda solo en
+  tu navegador.
+- Contenido de sitios web: con «Pregunta sobre el vídeo», tu pregunta y el informe de ese vídeo se envían a Gemini.
+- Ubicación: solo en la prueba gratuita, tu IP se convierte en un hash y se cuenta durante un día para evitar abusos.
 El uso de la API con tu propia clave se factura a tu cuenta de Google (los importes mostrados son estimaciones).
 ```
 
