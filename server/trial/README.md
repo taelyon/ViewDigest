@@ -140,6 +140,10 @@ ALLOWED_EXTENSION_IDS = "abcdefghijklmnopabcdefghijklmnop,ponmlkjihgfedcbaponmlk
 ```powershell
 npx wrangler deploy
 ```
+
+지금은 Chrome 웹 스토어 ID `pfkdgapkkojndepdniffopnpeipdnknl` 하나가 들어 있습니다. Edge·웨일에 올리면 그 ID를
+쉼표로 덧붙이세요. main에 병합하면 Workers Builds가 자동으로 다시 배포합니다. 압축 해제로 설치한 개발 버전은
+ID가 달라 체험이 막히니, 개발 중에 체험을 시험하려면 그 ID도 잠시 덧붙이세요.
 압축을 풀어 직접 올린(개발자 모드) 확장프로그램은 ID가 달라 이 뒤로는 체험이 거절됩니다. 개발할 때는
 `wrangler dev`를 쓰세요(아래).
 
