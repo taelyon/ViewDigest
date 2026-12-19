@@ -241,7 +241,7 @@ test("무료 키의 하루 한도(429)에 걸리면 오늘 체험을 멈추고 �
   });
   const text = await (await call(analyzeRequest())).text();
   await drain();
-  assert.match(text, /"code":"TRIAL_UNAVAILABLE"/);
+  assert.match(text, /"code":"TRIAL_UNAVAILABLE","reason":"DAILY"/);
   assert.equal(calls, 1, "하루 한도는 다시 시도하지 않는다");
   const status = await (await call(statusRequest())).json();
   assert.equal(status.remaining, 3);
@@ -280,7 +280,7 @@ test("다시 시도해도 분당 한도면 TRIAL_UNAVAILABLE, 하루는 닫지 �
   const text = await (await call(analyzeRequest())).text();
   await drain();
   assert.equal(calls, 2);
-  assert.match(text, /"code":"TRIAL_UNAVAILABLE"/);
+  assert.match(text, /"code":"TRIAL_UNAVAILABLE","reason":"BUSY"/);
   assert.deepEqual(await (await call(statusRequest())).json(), { enabled: true, limit: 3, remaining: 3 });
 });
 
@@ -317,7 +317,7 @@ test("서버 전체 하루 체험 수(DAILY_TRIAL_LIMIT)를 넘으면 TRIAL_UNAV
   await drain();
   const res = await call(analyzeRequest({ installId: "daily-limit-install-9" }, { "CF-Connecting-IP": "198.51.100.9" }));
   assert.equal(res.status, 503);
-  assert.equal((await res.json()).error.code, "TRIAL_UNAVAILABLE");
+  assert.deepEqual((await res.json()).error, { code: "TRIAL_UNAVAILABLE", reason: "DAILY" });
   assert.equal((await (await call(statusRequest("daily-limit-install-9"))).json()).enabled, false);
 });
 

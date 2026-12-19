@@ -710,6 +710,15 @@
   "trialUnavailable": {
     "message": "지금은 무료 체험을 쓸 수 없어요(오늘 체험 한도 소진 또는 점검 중). 잠시 뒤 다시 시도하거나 내 Gemini API 키를 등록해 주세요."
   },
+  "trialBusy": {
+    "message": "무료 체험 서버가 지금 붐벼요(분당 사용 한도). 1분쯤 뒤 다시 시도해 주세요. 긴 영상이면 더 짧은 영상으로 해 보거나 내 Gemini API 키를 등록해 주세요."
+  },
+  "trialDailyUsedUp": {
+    "message": "오늘 무료 체험이 모두 사용됐어요. 한국 시간 오후 4~5시(미국 태평양 자정)에 다시 채워지니 그 뒤에 다시 시도하거나 내 Gemini API 키를 등록해 주세요."
+  },
+  "trialServerError": {
+    "message": "무료 체험 서버에 오류가 생겼어요. 잠시 뒤 다시 시도하거나 내 Gemini API 키를 등록해 주세요."
+  },
   "trialRegion": {
     "message": "이 지역에서는 무료 체험을 제공하지 않아요. 내 Gemini API 키를 등록하면(무료, 1분) 바로 분석할 수 있어요."
   },

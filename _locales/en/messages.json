@@ -710,6 +710,15 @@
   "trialUnavailable": {
     "message": "The free trial isn't available right now (today's trial capacity is used up, or it's under maintenance). Try again later, or add your own Gemini API key."
   },
+  "trialBusy": {
+    "message": "The free trial server is busy right now (per-minute limit). Try again in about a minute. For long videos, try a shorter one or add your own Gemini API key."
+  },
+  "trialDailyUsedUp": {
+    "message": "Today's free trials are all used up. They reset at midnight Pacific Time—try again then, or add your own Gemini API key."
+  },
+  "trialServerError": {
+    "message": "Something went wrong on the free trial server. Try again later, or add your own Gemini API key."
+  },
   "trialRegion": {
     "message": "The free trial isn't available in your region. Add your own Gemini API key (free, takes a minute) to start analyzing."
   },
