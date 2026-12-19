@@ -368,6 +368,7 @@ ViewDigest/
 │   ├── trial.js               # API 키 없이 무료 체험: 익명 설치 ID, 남은 횟수
 │   ├── trial-config.js        # 무료 체험 서버 주소 (비우면 체험 꺼짐)
 │   ├── sample-report.js       # 키 없이 보는 예시 리포트 (한국어/영어)
+│   ├── share.js               # 공유 링크 만들기·풀기 (docs/assets/에 복사해 공유 페이지도 씀)
 │   ├── theme-init.js          # 화면 테마 적용 (페이지가 그려지기 전에)
 │   ├── badge.js               # 툴바 아이콘 배지 (읽지 않은 채널 자동 분석 개수)
 │   ├── prompt.js              # Gemini 시스템/사용자 프롬프트 (한/영/일/스페인어 × 분량), 리포트 언어 결정
@@ -383,6 +384,8 @@ ViewDigest/
 │   └── package.sh             # 스토어 업로드용 zip 생성 (dist/viewdigest-<버전>.zip)
 ├── docs/
 │   ├── privacy-policy.html    # 개인정보처리방침 (GitHub Pages로 공개)
+│   ├── r.html                 # 공유 링크로 여는 리포트 페이지 (리포트는 # 뒤에만, 서버로 안 감)
+│   ├── assets/                # 공유 페이지 스크립트·스타일 (markdown.js·share.js는 scripts/sync-docs.sh로 복사)
 │   └── privacy-policy.en.html # 개인정보처리방침 영어판
 └── README.md
 ```

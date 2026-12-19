@@ -266,6 +266,21 @@
   "resultsCopy": {
     "message": "📋 コピー"
   },
+  "resultsShare": {
+    "message": "🔗 共有リンク"
+  },
+  "resultsShareTitle": {
+    "message": "拡張機能がなくても開けるリンクをコピーします。レポートはリンクの中にだけ入り、どのサーバーにも保存されません。"
+  },
+  "resultsShareCopied": {
+    "message": "✅ リンクをコピー"
+  },
+  "resultsShareCopiedLong": {
+    "message": "✅ コピーしました(長いリンクのため一部のアプリで切れることがあります)"
+  },
+  "resultsShareFailed": {
+    "message": "⚠️ リンクを作成できませんでした"
+  },
   "resultsCopied": {
     "message": "✅ コピーしました"
   },

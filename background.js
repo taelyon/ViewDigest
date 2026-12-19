@@ -21,6 +21,7 @@ import {
 } from "./utils/storage.js";
 import { fetchLatestVideos, fetchVideoChannelName, fetchVideoPublishDate } from "./utils/channels.js";
 import { t } from "./utils/i18n.js";
+import { resolveReportLanguage } from "./utils/prompt.js";
 import { refreshBadge } from "./utils/badge.js";
 import { recordSuccessfulAnalysis } from "./utils/review.js";
 
@@ -247,6 +248,7 @@ async function handleAnalyzeVideo(url, { tab, titleOverride, channelTitle, publi
       publishedAt: await publishedAtPromise,
       url,
       markdown: result.markdown,
+      reportLanguage: resolveReportLanguage(settings.reportLanguage, chrome.i18n.getUILanguage()),
       model: result.model,
       estimatedTokens: result.usage.totalTokens,
       estimatedCost: result.estimatedCost,

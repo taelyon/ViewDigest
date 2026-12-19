@@ -266,6 +266,21 @@
   "resultsCopy": {
     "message": "📋 Copy"
   },
+  "resultsShare": {
+    "message": "🔗 Share link"
+  },
+  "resultsShareTitle": {
+    "message": "Copy a link anyone can open, even without the extension. The report lives only inside the link and isn't stored on any server."
+  },
+  "resultsShareCopied": {
+    "message": "✅ Link copied"
+  },
+  "resultsShareCopiedLong": {
+    "message": "✅ Copied (long link, some apps may cut it off)"
+  },
+  "resultsShareFailed": {
+    "message": "⚠️ Couldn't create the link"
+  },
   "resultsCopied": {
     "message": "✅ Copied"
   },

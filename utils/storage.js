@@ -82,6 +82,8 @@ async function saveAnalysis(result) {
     publishedAt: result.publishedAt,
     url: result.url,
     markdown: result.markdown,
+    // 리포트를 쓴 언어(ko/en/ja/es). 공유 페이지가 이 언어로 안내를 보여 준다. 예전 항목에는 없다.
+    reportLanguage: result.reportLanguage,
     createdAt: result.createdAt ?? new Date().toISOString(),
     model: result.model,
     estimatedTokens: result.estimatedTokens,
