@@ -39,7 +39,8 @@ View Digest는 YouTube 영상을 Google Gemini로 분석해 목차·챕터별 �
 ■ 단순 요약과 다른 점
 - 📺 채널 자동 다이제스트: 관심 채널을 등록하면 새 영상이 올라올 때마다 자동으로 분석해 알림과 툴바
   아이콘 숫자로 알려 줍니다. 매번 영상을 찾아 들어갈 필요가 없습니다. (내 API 키 필요)
-- 📝 Obsidian·Notion으로 내보내기: Notion에 서식 그대로 붙는 복사, Obsidian 노트·Markdown 다운로드, PDF 저장
+- 📝 Obsidian·Notion으로 내보내기: Notion에 서식 그대로 붙는 복사, Obsidian 노트·Markdown 다운로드, PDF 저장,
+  설치하지 않은 사람도 바로 열어 보는 🔗 공유 링크
 - 💰 비용 추정과 예산 제한: 분석 전에 예상 비용을 보여 주고, 하루 분석 횟수 제한(기본 20회)과 월 예산
   한도를 걸 수 있습니다. 오늘·이번 달 사용량은 팝업에서 확인합니다.
 
@@ -103,7 +104,7 @@ developer's trial server, which doesn't store video URLs or reports.)
   You're told by a notification and a count on the toolbar icon, so you never have to go looking.
   (Needs your own API key.)
 - 📝 Export to Obsidian and Notion: copy that pastes cleanly into Notion, Obsidian note and Markdown
-  downloads, PDF
+  downloads, PDF, and a 🔗 share link anyone can open without installing anything
 - 💰 Cost estimates and budget limits: see the estimated cost before you analyze, and set a daily analysis
   limit (20 by default) and a monthly budget. The popup shows today's and this month's usage.
 
@@ -301,8 +302,8 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
 `scripts/package.sh`로 zip을 만듭니다. 출력에 `· 무료 체험 서버: https://…`가 보여야 합니다.
 주소가 비어 있으면 체험이 꺼진 채(지금까지와 같은 동작) 패키징되고 경고가 나옵니다.
 
-**1. 개인정보처리방침 확인** — 시크릿 창에서 최종 수정일 2026년 12월 18일, "2-1. API 키 없이 무료 체험을
-쓸 때" 항(무료 등급 데이터 활용, 제외 지역 포함)이 보이는지 확인합니다. https://taelyon.github.io/ViewDigest/privacy-policy.html
+**1. 개인정보처리방침 확인** — 시크릿 창에서 최종 수정일 2026년 12월 19일, "2-1. API 키 없이 무료 체험을
+쓸 때" 항(무료 등급 데이터 활용, 제외 지역 포함)과 "2-2. 공유 링크"가 보이는지 확인합니다. https://taelyon.github.io/ViewDigest/privacy-policy.html
 
 ### 대시보드
 
@@ -314,6 +315,10 @@ API 키를 받기 전에 내 영상으로 먼저 써 볼 수 있게, 키가 없�
   - "단순 요약과 다른 점": 채널 자동 다이제스트, Obsidian·Notion 내보내기, 비용 추정·예산 제한을 맨 위로.
   - "개인정보 표시에 대해": 인증 정보·웹 기록·웹사이트 콘텐츠·위치가 각각 무엇인지.
   - 이름은 패키지의 `extName`에서 바뀝니다(위 "이름" 표). 대시보드에서 따로 고칠 필요가 없습니다.
+- **공유 링크(🔗):** 리포트를 링크의 `#` 뒤에 압축해 담고 `docs/r.html`(GitHub Pages)이 브라우저 안에서 풀어
+  보여 줍니다. 서버로 보내지 않으므로 데이터 사용 공시는 바뀌지 않습니다. 개인정보처리방침에 "2-2. 공유 링크"를
+  추가했으니(최종 수정일 2026-12-19) 시크릿 창에서 보이는지 확인하세요. 공유 페이지가 뜨려면 이 변경이 main에
+  들어가 GitHub Pages가 다시 배포돼야 합니다: https://taelyon.github.io/ViewDigest/r.html
 - **개인정보 보호 관행 탭:**
   - 데이터 사용 공시에 **"위치"(IP 주소)**를 추가로 체크하고, 위 "데이터 사용 공시"의 문구를 참고합니다.
   - 인증 3개는 그대로 체크합니다(체험 서버도 판매·무관한 용도·신용 판단에 쓰지 않음).
@@ -420,7 +425,8 @@ API キーや分析内容を受け取ることはありません。(キーなし
 ■ ただの要約との違い
 - 📺 チャンネルの自動ダイジェスト:チャンネルを登録すると、新しい動画を自動で分析し、通知とツールバー
   アイコンの数字でお知らせします。(自分の API キーが必要)
-- 📝 Obsidian・Notion へ書き出し:Notion にそのまま貼れるコピー、Obsidian ノート・Markdown のダウンロード、PDF
+- 📝 Obsidian・Notion へ書き出し:Notion にそのまま貼れるコピー、Obsidian ノート・Markdown のダウンロード、PDF、
+  インストールしていない人もすぐ開ける 🔗 共有リンク
 - 💰 コストの見積もりと予算の上限:分析前の推定コスト表示、1日の分析回数の上限(既定20回)、月の予算
 
 ■ 使い方
@@ -460,6 +466,7 @@ servidor de prueba del desarrollador, que no guarda las URL de los vídeos ni lo
 - 📺 Resúmenes automáticos de canales: añade los canales que sigues y cada vídeo nuevo se analiza solo. Te
   avisa con una notificación y un número en el icono. (Necesita tu propia clave de API.)
 - 📝 Exportar a Obsidian y Notion: copia que se pega bien en Notion, descargas de notas de Obsidian y Markdown, PDF
+  y un 🔗 enlace para compartir que cualquiera abre sin instalar nada
 - 💰 Coste estimado y límites de presupuesto: coste estimado antes de analizar, límite diario (20 por defecto)
   y presupuesto mensual
 

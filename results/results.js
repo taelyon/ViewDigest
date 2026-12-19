@@ -26,6 +26,8 @@ import { getSampleReport } from "../utils/sample-report.js";
 import { willUseTrial } from "../utils/trial.js";
 import { getApiKey } from "../utils/apikey.js";
 import { refreshBadge } from "../utils/badge.js";
+import { buildShareUrl } from "../utils/share.js";
+import { resolveReportLanguage } from "../utils/prompt.js";
 import {
   storePageUrl,
   storeReviewUrl,
@@ -71,6 +73,7 @@ const els = {
   content: document.getElementById("result-content"),
   actions: document.getElementById("result-actions"),
   copyBtn: document.getElementById("copy-btn"),
+  shareBtn: document.getElementById("share-btn"),
   downloadBtn: document.getElementById("download-btn"),
   reanalyzeBtn: document.getElementById("reanalyze-btn"),
   savedNotice: document.getElementById("saved-notice"),
@@ -308,9 +311,7 @@ function frontMatter(entry) {
   ].join("\n");
 }
 
-async function copyMarkdown() {
-  if (!finalEntry?.markdown) return;
-  const text = await markdownForSharing(finalEntry);
+async function copyToClipboard(text) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -323,11 +324,53 @@ async function copyMarkdown() {
     document.execCommand("copy");
     textarea.remove();
   }
-  const original = els.copyBtn.textContent;
-  els.copyBtn.textContent = t("resultsCopied");
-  setTimeout(() => {
-    els.copyBtn.textContent = original;
-  }, 1500);
+}
+
+function flashButton(button, label, ms = 1500) {
+  const original = button.dataset.label ?? button.textContent;
+  button.dataset.label = original;
+  button.textContent = label;
+  clearTimeout(Number(button.dataset.timer));
+  button.dataset.timer = String(
+    setTimeout(() => {
+      button.textContent = original;
+    }, ms)
+  );
+}
+
+async function copyMarkdown() {
+  if (!finalEntry?.markdown) return;
+  await copyToClipboard(await markdownForSharing(finalEntry));
+  flashButton(els.copyBtn, t("resultsCopied"));
+}
+
+// 메신저·SNS 중에는 이보다 긴 주소를 자르는 곳이 있다.
+const LONG_SHARE_URL = 8000;
+
+/**
+ * 설치하지 않은 사람도 볼 수 있는 공유 링크를 복사한다. 리포트는 링크의 # 뒤에 압축되어
+ * 들어가므로 어느 서버에도 저장되지 않는다(질문하기 내용은 넣지 않는다).
+ */
+async function copyShareLink() {
+  if (!finalEntry?.markdown || !finalEntry.url) return;
+  try {
+    const settings = await getSettings();
+    const link = await buildShareUrl({
+      title: finalEntry.title,
+      url: finalEntry.url,
+      channel: finalEntry.channelTitle,
+      lang: resolveReportLanguage(finalEntry.reportLanguage ?? settings.reportLanguage, chrome.i18n.getUILanguage()),
+      md: finalEntry.markdown,
+      at: finalEntry.createdAt ? new Date(finalEntry.createdAt).toISOString() : undefined,
+      store: storePageUrl(),
+    });
+    await copyToClipboard(link);
+    if (link.length > LONG_SHARE_URL) flashButton(els.shareBtn, t("resultsShareCopiedLong"), 4000);
+    else flashButton(els.shareBtn, t("resultsShareCopied"));
+  } catch (error) {
+    console.warn("[results 공유 링크 실패]", error);
+    flashButton(els.shareBtn, t("resultsShareFailed"), 2500);
+  }
 }
 
 async function downloadMarkdown({ withFrontMatter = false } = {}) {
@@ -489,6 +532,7 @@ async function runNewAnalysis() {
           publishedAt: await publishedAtPromise,
           url: videoUrl,
           markdown: event.result.markdown,
+          reportLanguage: resolveReportLanguage(settings.reportLanguage, chrome.i18n.getUILanguage()),
           model: event.result.model,
           estimatedTokens: event.result.usage.totalTokens,
           estimatedCost: event.result.estimatedCost,
@@ -728,6 +772,7 @@ async function run() {
 
 document.addEventListener("DOMContentLoaded", () => {
   els.copyBtn.addEventListener("click", copyMarkdown);
+  els.shareBtn.addEventListener("click", copyShareLink);
   els.downloadBtn.addEventListener("click", () => downloadMarkdown());
   els.obsidianBtn.addEventListener("click", () => downloadMarkdown({ withFrontMatter: true }));
   els.printBtn.addEventListener("click", () => window.print());

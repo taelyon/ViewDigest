@@ -266,6 +266,21 @@
   "resultsCopy": {
     "message": "📋 Copiar"
   },
+  "resultsShare": {
+    "message": "🔗 Enlace para compartir"
+  },
+  "resultsShareTitle": {
+    "message": "Copia un enlace que cualquiera puede abrir sin la extensión. El informe va solo dentro del enlace y no se guarda en ningún servidor."
+  },
+  "resultsShareCopied": {
+    "message": "✅ Enlace copiado"
+  },
+  "resultsShareCopiedLong": {
+    "message": "✅ Copiado (enlace largo; algunas apps pueden cortarlo)"
+  },
+  "resultsShareFailed": {
+    "message": "⚠️ No se pudo crear el enlace"
+  },
   "resultsCopied": {
     "message": "✅ Copiado"
   },

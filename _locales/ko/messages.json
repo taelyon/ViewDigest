@@ -266,6 +266,21 @@
   "resultsCopy": {
     "message": "📋 복사"
   },
+  "resultsShare": {
+    "message": "🔗 공유 링크"
+  },
+  "resultsShareTitle": {
+    "message": "설치하지 않은 사람도 볼 수 있는 링크를 복사합니다. 리포트는 링크 안에만 담기고 어느 서버에도 저장되지 않습니다."
+  },
+  "resultsShareCopied": {
+    "message": "✅ 링크 복사됨"
+  },
+  "resultsShareCopiedLong": {
+    "message": "✅ 복사됨 (긴 링크라 일부 앱에서 잘릴 수 있어요)"
+  },
+  "resultsShareFailed": {
+    "message": "⚠️ 링크를 만들지 못했어요"
+  },
   "resultsCopied": {
     "message": "✅ 복사됨"
   },

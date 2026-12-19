@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 리포트는 링크의 # 뒤에만 있고 서버로 가지 않는다. 그 내용은 누구나 만들 수 있으므로 스크립트·외부 연결을 막는다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https://i.ytimg.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="description" content="View Digest로 만든 유튜브 영상 요약 리포트">
+<title>View Digest 리포트</title>
+<link rel="stylesheet" href="assets/viewer.css">
+<script type="module" src="assets/share-viewer.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" id="brand-link" href="./" rel="noopener">View Digest</a>
+  <a class="install-btn small" id="install-top" target="_blank" rel="noopener noreferrer"></a>
+</header>
+
+<main id="app">
+  <p id="loading" class="muted"></p>
+
+  <article id="report" hidden>
+    <a id="video-link" class="video" target="_blank" rel="noopener noreferrer">
+      <img id="thumb" alt="" width="480" height="270">
+      <span class="play" aria-hidden="true">▶</span>
+    </a>
+    <h1 id="title"></h1>
+    <p id="meta" class="muted"></p>
+    <p id="ai-note" class="note"></p>
+    <div id="content" class="markdown-body"></div>
+  </article>
+
+  <section id="error" hidden>
+    <h1 id="error-title"></h1>
+    <p id="error-body" class="muted"></p>
+  </section>
+
+  <aside class="cta" id="cta">
+    <p class="cta-title" id="cta-title"></p>
+    <p class="cta-body muted" id="cta-body"></p>
+    <a class="install-btn" id="install-bottom" target="_blank" rel="noopener noreferrer"></a>
+  </aside>
+</main>
+
+<footer class="footer muted">
+  <a id="privacy-link" href="privacy-policy.html"></a>
+</footer>
+</body>
+</html>
