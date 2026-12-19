@@ -362,6 +362,16 @@ test("예상하지 못한 오류도 CORS 헤더가 붙은 500으로 돌려준다
   }
 });
 
+test("Google 검색 그라운딩은 기본으로 붙이지 않는다(무료 등급), 켜면 붙인다", async () => {
+  for (const [env, expected] of [[{}, false], [{ TRIAL_GOOGLE_SEARCH: "true" }, true]]) {
+    const { call, calls, drain } = setup({ env });
+    await (await call(analyzeRequest())).text();
+    await drain();
+    const gemini = calls.find((c) => c.url.includes(":streamGenerateContent"));
+    assert.equal("tools" in JSON.parse(gemini.init.body), expected);
+  }
+});
+
 test("체험이 꺼져 있으면 status는 enabled=false", async () => {
   const { call } = setup({ env: { TRIAL_ENABLED: "false" } });
   assert.deepEqual(await (await call(statusRequest())).json(), { enabled: false, limit: 0, remaining: 0 });
